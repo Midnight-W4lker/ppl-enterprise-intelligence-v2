@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PPL Intelligence Overview</title>
+<style>
+:root{
+  --bg:#f2f4f7; --surface:#ffffff; --surface-2:#e8edf2; --border:#d7dee6;
+  --text:#16202b; --text-dim:#5c6b7a;
+  --accent:#a9762e; --accent-2:#2c6fa3;
+  --good:#1f8a5f; --warn:#a3821f; --bad:#a35a1f;
+  --font-display:Georgia,"Iowan Old Style","Palatino Linotype","Book Antiqua",serif;
+  --font-body:-apple-system,"Segoe UI","Helvetica Neue",Arial,sans-serif;
+  --font-mono:ui-monospace,"Cascadia Code","SF Mono",Consolas,"Liberation Mono",monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b0f14; --surface:#121820; --surface-2:#1a222c; --border:#263140;
+    --text:#e8edf3; --text-dim:#8ea0b3;
+    --accent:#d6b36a; --accent-2:#5aa8dd;
+    --good:#5fd897; --warn:#e0c357; --bad:#e08a57;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b0f14; --surface:#121820; --surface-2:#1a222c; --border:#263140;
+  --text:#e8edf3; --text-dim:#8ea0b3;
+  --accent:#d6b36a; --accent-2:#5aa8dd;
+  --good:#5fd897; --warn:#e0c357; --bad:#e08a57;
+}
+
+*{box-sizing:border-box}
+/* Prevent mobile browsers from auto-resizing text in landscape orientation */
+html {
+  text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+body{
+  margin:0; background:var(--bg); color:var(--text); font-family:var(--font-body);
+  font-size:16px; line-height:1.6; -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--accent);color:var(--bg)}
+a{color:var(--accent-2)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
+
+.page{max-width:840px;margin:0 auto;padding:64px 28px 96px}
+
+/* header */
+header.doc-head{margin-bottom:12px}
+.eyebrow{font:700 12px/1 var(--font-body);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 16px}
+h1{font:400 39px/1.16 var(--font-display);margin:0 0 18px;text-wrap:balance;letter-spacing:-.01em}
+.standfirst{font-size:18px;line-height:1.62;color:var(--text-dim);max-width:66ch;margin:0 0 22px}
+.doc-meta{display:flex;gap:22px;flex-wrap:wrap;font-size:13px;color:var(--text-dim);border-top:1px solid var(--border);padding-top:16px}
+.doc-meta b{color:var(--text);font-weight:600}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--border);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin:32px 0 0}
+.stat{background:var(--surface);padding:16px 18px}
+.stat .k{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-dim);margin:0 0 6px}
+.stat .v{font:600 20px/1.2 var(--font-mono);font-variant-numeric:tabular-nums;margin:0}
+.stat .v small{font:400 13px var(--font-body);color:var(--text-dim)}
+
+/* toc */
+.toc{margin:40px 0 0;padding:18px 22px;background:var(--surface);border:1px solid var(--border);border-radius:10px}
+.toc p{margin:0 0 10px;font:700 11px var(--font-body);text-transform:uppercase;letter-spacing:.08em;color:var(--text-dim)}
+.toc ol{margin:0;padding-left:20px;columns:2;column-gap:24px;font-size:14px}
+.toc li{margin-bottom:6px;break-inside:avoid}
+.toc a{color:var(--text);text-decoration:none}
+.toc a:hover{color:var(--accent-2)}
+
+/* sections */
+section{margin-top:68px;scroll-margin-top:20px}
+.sec-label{margin:0 0 20px}
+h2{font:400 25px/1.3 var(--font-display);margin:0;letter-spacing:-.005em}
+h3{font:700 13.5px var(--font-body);text-transform:uppercase;letter-spacing:.06em;margin:28px 0 12px;color:var(--text-dim)}
+p{margin:0 0 16px}
+.lede{font-size:16.5px;color:var(--text-dim);max-width:66ch}
+
+/* diagrams */
+.diagram-wrap{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:22px 22px 18px;margin:18px 0 8px;overflow-x:auto}
+.diagram-wrap figure{margin:0}
+.diagram-wrap svg{width:100%;height:auto;display:block;min-width:520px;color:var(--text)}
+.diagram-wrap figcaption{font-size:13px;color:var(--text-dim);margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+
+/* tables */
+.twrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px;margin:18px 0}
+table{width:100%;border-collapse:collapse;font-size:14.5px;background:var(--surface)}
+th,td{text-align:left;padding:13px 16px;vertical-align:top;border-bottom:1px solid var(--border)}
+thead th{background:var(--surface-2);font:700 11px var(--font-body);text-transform:uppercase;letter-spacing:.06em;color:var(--text-dim);white-space:nowrap}
+tbody tr:last-child td{border-bottom:none}
+td.model{font-family:var(--font-mono);font-size:13.5px;white-space:nowrap;color:var(--text)}
+td.why{color:var(--text-dim)}
+code{font-family:var(--font-mono);font-size:.92em;background:var(--surface-2);padding:1px 5px;border-radius:4px;color:var(--text)}
+
+/* reliability grid */
+.rel-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}
+@media (max-width:640px){.rel-grid{grid-template-columns:1fr}}
+.rel-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 18px}
+.rel-card b{display:block;font-size:14.5px;margin-bottom:6px;color:var(--text)}
+.rel-card p{margin:0;font-size:13.5px;color:var(--text-dim);line-height:1.55}
+.rel-card.limit{border-left:3px solid var(--warn)}
+.rel-card.solid{border-left:3px solid var(--good)}
+
+/* timeline */
+.timeline{display:flex;flex-direction:column;gap:0;border-left:2px solid var(--border);margin-left:9px}
+.tl-item{position:relative;padding:2px 0 30px 28px}
+.tl-item:last-child{padding-bottom:0}
+.tl-item::before{content:attr(data-n);position:absolute;left:-19px;top:0;width:34px;height:34px;border-radius:50%;background:var(--surface);border:2px solid var(--border);display:grid;place-items:center;font:700 13px var(--font-mono);color:var(--accent)}
+.tl-item.incident::before{border-color:var(--bad);color:var(--bad)}
+.tl-item.fix::before{border-color:var(--good);color:var(--good)}
+.tl-h{font:700 15px var(--font-body);margin:2px 0 6px}
+.tl-tag{display:inline-block;font:700 10.5px var(--font-body);text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:20px;margin-left:8px;position:relative;top:-1px}
+.tag-incident{background:color-mix(in srgb, var(--bad) 18%, transparent);color:var(--bad)}
+.tag-fix{background:color-mix(in srgb, var(--good) 18%, transparent);color:var(--good)}
+.tl-item p{color:var(--text-dim);font-size:14px;margin:0}
+
+/* bar charts */
+.chart{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px 22px;margin:16px 0}
+.chart-title{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px}
+.chart-title b{font-size:14.5px}
+.chart-title .delta{font:700 13px var(--font-mono);color:var(--good);background:color-mix(in srgb, var(--good) 16%, transparent);padding:2px 9px;border-radius:20px}
+.chart-row{display:grid;grid-template-columns:64px 1fr 92px;align-items:center;gap:12px;margin-bottom:12px}
+.chart-row:last-child{margin-bottom:0}
+.chart-row .cat{font-size:12.5px;color:var(--text-dim);text-align:right}
+.track{height:20px;background:var(--surface-2);border-radius:5px;overflow:hidden}
+.fill{height:100%;border-radius:5px 2px 2px 5px}
+.fill.before{background:var(--bad)}
+.fill.after{background:var(--good)}
+.val{font:600 13.5px var(--font-mono);font-variant-numeric:tabular-nums;color:var(--text)}
+
+/* concurrency status cards */
+.cc-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+@media (max-width:640px){.cc-grid{grid-template-columns:1fr}}
+.cc-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 18px}
+.cc-label{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-dim);margin:0 0 10px}
+.cc-pill{display:inline-flex;align-items:center;gap:6px;font:700 13px var(--font-body);padding:4px 11px;border-radius:20px}
+.cc-pill.bad{background:color-mix(in srgb, var(--bad) 18%, transparent);color:var(--bad)}
+.cc-pill.good{background:color-mix(in srgb, var(--good) 18%, transparent);color:var(--good)}
+.cc-detail{margin-top:10px;font-size:13px;color:var(--text-dim)}
+
+/* optimality */
+.constraint-box{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:8px;padding:18px 20px;margin:0 0 24px}
+.constraint-box p{margin:0;font-size:14.5px;color:var(--text-dim)}
+.constraint-box b{color:var(--text)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media (max-width:640px){.split{grid-template-columns:1fr}}
+.split-col{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px 22px}
+.split-col h3{margin-top:0}
+.split-col.good{border-top:3px solid var(--good)}
+.split-col.watch{border-top:3px solid var(--warn)}
+.split-col ul{margin:0;padding-left:18px}
+.split-col li{margin-bottom:10px;font-size:14px;color:var(--text-dim);line-height:1.55}
+.split-col li b{color:var(--text);font-weight:600}
+.verdict{margin-top:24px;padding:22px 24px;background:var(--surface-2);border-radius:10px;font-family:var(--font-display);font-size:17px;line-height:1.55}
+.verdict b{color:var(--accent)}
+
+footer{margin-top:76px;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:13px;color:var(--text-dim)}
+footer a{color:var(--text-dim);text-decoration:underline;text-decoration-color:var(--border)}
+footer a:hover{color:var(--accent-2);text-decoration-color:var(--accent-2)}
+.links{display:flex;gap:18px;flex-wrap:wrap}
+
+@media(max-width:600px){
+  .page{padding:44px 18px 64px}
+  h1{font-size:28px}
+  .toc ol{columns:1}
+  .chart-row{grid-template-columns:52px 1fr 76px}
+}
+</style>
+</head>
+<body>
+
+<div class="page">
+
+ <header class="doc-head">
+  <p class="eyebrow">Complete technical overview — prepared for DCBA</p>
+  <h1>PPL Enterprise Intelligence</h1>
+  <p class="standfirst">What it is, how it works, which models were chosen and why, how the cloud
+  deployment was built and tuned, and an honest verdict on whether those choices were optimal —
+  in one document, backed by real logs and live-tested numbers rather than projections.</p>
+  <div class="doc-meta">
+   <span><b>System</b> · v7.0, live on Google Cloud Run</span>
+   <span><b>Prepared</b> · 18 August 2026</span>
+  </div>
+  <div class="stats">
+   <div class="stat"><p class="k">Source document</p><p class="v">205 <small>pages indexed</small></p></div>
+   <div class="stat"><p class="k">Models in use</p><p class="v">3 <small>2 local, 1 managed</small></p></div>
+   <div class="stat"><p class="k">Compute</p><p class="v">8 vCPU <small>/ 8 GB</small></p></div>
+   <div class="stat"><p class="k">Billing basis</p><p class="v">$300 <small>trial credit</small></p></div>
+  </div>
+ </header>
+
+ <nav class="toc">
+  <p>On this page</p>
+  <ol>
+   <li><a href="#what">What this is</a></li>
+   <li><a href="#how">How it works</a></li>
+   <li><a href="#reliable">Is it reliable?</a></li>
+   <li><a href="#models">Models used, and why</a></li>
+   <li><a href="#infra">Infrastructure &amp; incidents</a></li>
+   <li><a href="#optimal">Was it optimal?</a></li>
+   <li><a href="#status">Current status</a></li>
+  </ol>
+ </nav>
+
+ <section id="what">
+  <div class="sec-label"><h2>What this is</h2></div>
+  <p class="lede">A chat assistant that answers questions about PPL's Annual Report by reading the
+  actual document and citing exactly where each answer came from — down to the page and table
+  cell. Annual reports run hundreds of dense pages; this replaces manual searching with a question
+  asked in plain English, answered only from the report itself, with every claim one click away
+  from the source page it's quoting.</p>
+ </section>
+
+ <section id="how">
+  <div class="sec-label"><h2>How it works</h2></div>
+  <p class="lede">Two mechanisms carry the weight of the whole system: how a question finds the
+  right evidence, and where that evidence is allowed to go.</p>
+
+  <h3>Finding the right evidence</h3>
+  <div class="diagram-wrap">
+   <figure>
+    <svg viewBox="0 0 664 254" role="img" aria-label="A question is searched two ways at once — by meaning and by keyword — both result sets are merged and re-ranked by a cross-encoder, and the best 10 passages are kept as evidence.">
+     <defs>
+      <marker id="arrM" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+       <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+      </marker>
+     </defs>
+     <g fill="none" stroke="currentColor" stroke-width="1.4">
+      <line x1="122" y1="112" x2="176" y2="66" marker-end="url(#arrM)"/>
+      <line x1="122" y1="148" x2="176" y2="194" marker-end="url(#arrM)"/>
+      <line x1="342" y1="66" x2="380" y2="118" marker-end="url(#arrM)"/>
+      <line x1="342" y1="194" x2="380" y2="142" marker-end="url(#arrM)"/>
+      <line x1="536" y1="130" x2="568" y2="130" marker-end="url(#arrM)"/>
+     </g>
+     <rect x="16" y="102" width="106" height="56" rx="8" fill="none" stroke="currentColor" stroke-width="1.4"/>
+     <text x="69" y="134" text-anchor="middle" font-size="13" fill="currentColor">Your question</text>
+
+     <rect x="178" y="30" width="164" height="58" rx="8" fill="none" stroke="currentColor" stroke-width="1.4"/>
+     <text x="260" y="55" text-anchor="middle" font-size="12.5" fill="currentColor">Search by meaning</text>
+     <text x="260" y="72" text-anchor="middle" font-size="10.5" fill="currentColor" opacity="0.65">top 40 matches</text>
+
+     <rect x="178" y="172" width="164" height="58" rx="8" fill="none" stroke="currentColor" stroke-width="1.4"/>
+     <text x="260" y="197" text-anchor="middle" font-size="12.5" fill="currentColor">Search by keyword</text>
+     <text x="260" y="214" text-anchor="middle" font-size="10.5" fill="currentColor" opacity="0.65">top 40 matches</text>
+
+     <rect x="382" y="101" width="154" height="58" rx="8" fill="none" style="stroke:var(--accent)" stroke-width="1.6"/>
+     <text x="459" y="124" text-anchor="middle" font-size="12.5" fill="currentColor">Re-ranked by relevance</text>
+     <text x="459" y="141" text-anchor="middle" font-size="10.2" fill="currentColor" opacity="0.65">cross-encoder scores each pair</text>
+
+     <rect x="570" y="101" width="78" height="58" rx="8" fill="none" stroke="currentColor" stroke-width="1.4"/>
+     <text x="609" y="126" text-anchor="middle" font-size="13" fill="currentColor">Best 10</text>
+     <text x="609" y="143" text-anchor="middle" font-size="10.2" fill="currentColor" opacity="0.65">evidence</text>
+    </svg>
+    <figcaption>Every question is searched two different ways at once — by meaning (catches
+    paraphrasing) and by keyword (catches exact terms and figures) — then a second, more precise
+    model re-scores the combined shortlist against the specific question before the best 10
+    passages are kept.</figcaption>
+   </figure>
+  </div>
+
+  <h3>Where the evidence is allowed to go</h3>
+  <div class="diagram-wrap">
+   <figure>
+    <svg viewBox="0 0 720 254" role="img" aria-label="The full PDF and the search index stay inside the Cloud Run container and never leave. Only the 10 cited evidence passages are sent to Google Vertex AI to generate the final answer.">
+     <defs>
+      <marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+       <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+      </marker>
+     </defs>
+     <rect x="16" y="30" width="440" height="195" rx="14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="5 5" opacity="0.55"/>
+     <text x="236" y="20" text-anchor="middle" font-size="11" letter-spacing="0.06em" fill="currentColor" opacity="0.7">RUNS LOCALLY · INSIDE THE CONTAINER</text>
+
+     <g fill="none" stroke="currentColor" stroke-width="1.4">
+      <line x1="146" y1="101" x2="180" y2="101" marker-end="url(#arrB)"/>
+      <line x1="324" y1="101" x2="354" y2="101" marker-end="url(#arrB)"/>
+     </g>
+     <line x1="448" y1="101" x2="514" y2="101" fill="none" style="stroke:var(--accent-2)" stroke-width="1.6" marker-end="url(#arrB)"/>
+     <line x1="603" y1="138" x2="603" y2="176" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#arrB)"/>
+
+     <rect x="36" y="70" width="110" height="62" rx="8" fill="none" stroke="currentColor" stroke-width="1.4"/>
+     <text x="91" y="97" text-anchor="middle" font-size="12" fill="currentColor">Annual Report</text>
+     <text x="91" y="114" text-anchor="middle" font-size="10.2" fill="currentColor" opacity="0.65">205 pages, full text</text>
+
+     <rect x="180" y="64" width="144" height="74" rx="8" fill="none" stroke="currentColor" stroke-width="1.4"/>
+     <text x="252" y="90" text-anchor="middle" font-size="12" fill="currentColor">Local search + rerank</text>
+     <text x="252" y="107" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.65">bge-m3 · bge-reranker-v2-m3</text>
+     <text x="252" y="122" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.55">on CPU, in-container</text>
+
+     <rect x="356" y="70" width="92" height="62" rx="8" fill="none" style="stroke:var(--accent)" stroke-width="1.6"/>
+     <text x="402" y="97" text-anchor="middle" font-size="12" fill="currentColor">10 evidence</text>
+     <text x="402" y="114" text-anchor="middle" font-size="10.2" fill="currentColor" opacity="0.65">passages</text>
+
+     <text x="482" y="88" text-anchor="middle" font-size="10.8" style="fill:var(--accent-2)">cited passages only</text>
+
+     <rect x="516" y="64" width="172" height="74" rx="8" fill="none" style="stroke:var(--accent-2)" stroke-width="1.6"/>
+     <text x="602" y="90" text-anchor="middle" font-size="12" fill="currentColor">Gemini 2.5 Flash</text>
+     <text x="602" y="107" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.65">Google Vertex AI</text>
+     <text x="602" y="122" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.55">external, managed</text>
+
+     <rect x="516" y="178" width="172" height="56" rx="8" fill="none" stroke="currentColor" stroke-width="1.4"/>
+     <text x="602" y="202" text-anchor="middle" font-size="12" fill="currentColor">Cited answer</text>
+     <text x="602" y="218" text-anchor="middle" font-size="9.8" fill="currentColor" opacity="0.65">[E1] [E2] → linked to source pages</text>
+
+     <text x="236" y="213" text-anchor="middle" font-size="10.8" fill="currentColor" opacity="0.6">Full PDF + search index never leave this boundary</text>
+    </svg>
+    <figcaption>The source document and its search index never leave the Cloud Run container. Only
+    the small set of passages actually cited in an answer — never the document itself — crosses to
+    Google's managed Vertex AI endpoint for the final synthesis step.</figcaption>
+   </figure>
+  </div>
+ </section>
+
+ <section id="reliable">
+  <div class="sec-label"><h2>Is it reliable?</h2></div>
+  <p class="lede"><b>Short answer:</b> it's built with real guardrails against the most common
+  failure mode of this kind of tool — a confident-sounding answer that's actually wrong or made
+  up — but it is not a substitute for a human checking anything that matters, and it says so.</p>
+
+  <div class="rel-grid">
+   <div class="rel-card solid"><b>Grounded-only generation</b><p>The model is explicitly forbidden
+   from using outside knowledge — it can only draw on the 10 retrieved passages for that specific
+   question. No relevant evidence found → it says so instead of guessing.</p></div>
+   <div class="rel-card solid"><b>Mandatory, specific citations</b><p>Every factual claim cites an
+   evidence ID that maps to an exact page, table name, and row/field label — not "somewhere in the
+   report."</p></div>
+   <div class="rel-card solid"><b>Confidence-aware hedging</b><p>Extraction confidence (high /
+   medium / low / none) travels with every fact. Low-confidence table reads get hedged, not stated
+   as certain — tested directly by a regression case.</p></div>
+   <div class="rel-card solid"><b>Click-to-verify</b><p>Every citation is one click from the
+   actual rendered PDF page it's quoting — not a page number you have to go look up.</p></div>
+   <div class="rel-card limit"><b>Small test suite, honestly</b><p>The regression set is 3
+   questions today; the repo's own test runner scopes a target of 30–50 before this should carry
+   real weight.</p></div>
+   <div class="rel-card limit"><b>Citations prove the source, not perfect reading</b><p>A citation
+   lets you verify a claim in seconds — the main safeguard — but the model can still misread or
+   miscalculate from correct evidence. Spot-check anything you'll act on.</p></div>
+  </div>
+ </section>
+
+ <section id="models">
+  <div class="sec-label"><h2>Models used, and why</h2></div>
+  <p class="lede">Three models, three distinct jobs. Two run locally and never see the internet;
+  the third only ever sees the 10 passages shown above.</p>
+  <div class="twrap">
+   <table>
+    <thead><tr><th>Role</th><th>Chosen</th><th>Why this one</th><th>Alternatives weighed</th></tr></thead>
+    <tbody>
+     <tr>
+      <td><b>Retrieval</b></td>
+      <td class="model">BAAI bge-m3<br><span style="color:var(--text-dim)">~568M params</span></td>
+      <td class="why">Open-weight, multilingual, full-size accuracy at no per-query cost. Cloud
+      Run's memory ceiling made the full-size version free to use; a 512 MB host tried earlier had
+      forced a smaller, lower-quality model.</td>
+      <td class="why">A smaller/quantized embedding model, or a hosted embedding API (adds
+      per-query cost and a second external data path).</td>
+     </tr>
+     <tr>
+      <td><b>Re-ranking</b></td>
+      <td class="model">BAAI bge-reranker-v2-m3</td>
+      <td class="why">A cross-encoder scores each candidate against the actual question directly —
+      catches ranking errors pure similarity search misses.</td>
+      <td class="why">Skip re-ranking entirely — cheaper, real accuracy loss on anything but the
+      simplest lookups.</td>
+     </tr>
+     <tr>
+      <td><b>Generation</b></td>
+      <td class="model">Gemini 2.5 Flash<br><span style="color:var(--text-dim)">via Vertex AI</span></td>
+      <td class="why">Managed, fast, bills against the free-trial credit (unlike the separate,
+      excluded Google AI Studio endpoint). No GPU or hosting to operate.</td>
+      <td class="why">Self-hosted Ollama (an earlier iteration — needs a GPU, excluded from the
+      credit); Groq (comparable speed, also used previously, not GCP-billed); Gemini Pro (higher
+      cost/latency, not justified for a citation-formatting task).</td>
+     </tr>
+    </tbody>
+   </table>
+  </div>
+  <p style="font-size:13.5px;color:var(--text-dim);max-width:66ch;margin-top:14px">One
+  configuration finding worth flagging: Gemini's internal "thinking" step draws from the same
+  token budget as the visible answer. Tested live against Vertex AI, thinking alone consumed
+  <code>3,057 of 4,096</code> tokens on the production prompt — the actual cause of answers
+  truncating mid-sentence. Disabled for this task; see the chart below for the measured effect.</p>
+ </section>
+
+ <section id="infra">
+  <div class="sec-label"><h2>Infrastructure &amp; incidents</h2></div>
+  <p class="lede">Provisioned once on Google Cloud Run, then tuned in response to three real
+  incidents — each diagnosed from Cloud Run's own logs before any fix was applied.</p>
+
+  <div class="timeline">
+   <div class="tl-item" data-n="1">
+    <p class="tl-h">Provisioning</p>
+    <p>New GCP project, billing linked to the trial account, a $250 budget alert set. Three APIs
+    enabled under least-privilege IAM; the service authenticates to Vertex AI via its own Cloud
+    Run service account — no static API key ever created.</p>
+   </div>
+   <div class="tl-item incident" data-n="!">
+    <p class="tl-h">Out of memory<span class="tl-tag tag-incident">Incident</span></p>
+    <p><code>memory limit of 4096 MiB exceeded with 4120 MiB used</code> — read directly from
+    Cloud Run's logs on the first real chat request.</p>
+   </div>
+   <div class="tl-item fix" data-n="✓">
+    <p class="tl-h">Memory raised to 8 GB<span class="tl-tag tag-fix">Fix</span></p>
+    <p>Both retrieval models fit comfortably; re-verified with a live query.</p>
+   </div>
+   <div class="tl-item incident" data-n="!">
+    <p class="tl-h">Concurrent requests timing out<span class="tl-tag tag-incident">Incident</span></p>
+    <p>Two simultaneous requests on one instance both failed at Cloud Run's 300-second limit —
+    traced to CPU-bound inference contending for only 2 vCPUs.</p>
+   </div>
+   <div class="tl-item fix" data-n="✓">
+    <p class="tl-h">Concurrency capped, CPU raised to 8<span class="tl-tag tag-fix">Fix</span></p>
+    <p>Cloud Run now spins up a separate instance per simultaneous request instead of contending
+    for the same cores. Verified with two genuinely concurrent requests:</p>
+    <div class="cc-grid">
+     <div class="cc-card">
+      <p class="cc-label">Before the fix</p>
+      <span class="cc-pill bad">✕ Both timed out</span>
+      <p class="cc-detail">504 error at the 300s Cloud Run limit — neither request ever completed.</p>
+     </div>
+     <div class="cc-card">
+      <p class="cc-label">After the fix</p>
+      <span class="cc-pill good">✓ Both succeeded</span>
+      <p class="cc-detail">82 seconds and 106 seconds — comfortably inside the limit.</p>
+     </div>
+    </div>
+   </div>
+  </div>
+
+  <h3>Measured, not projected</h3>
+  <div class="chart">
+   <div class="chart-title"><b>Rebuild time for a code-only change</b><span class="delta">−92%</span></div>
+   <div class="chart-row"><span class="cat">Before</span><div class="track"><div class="fill before" style="width:100%"></div></div><span class="val">41m 07s</span></div>
+   <div class="chart-row"><span class="cat">After</span><div class="track"><div class="fill after" style="width:7.9%"></div></div><span class="val">3m 14s</span></div>
+  </div>
+  <p style="font-size:12.5px;color:var(--text-dim);margin:-6px 0 20px">Dockerfile re-layered so an
+  application-code change no longer invalidates the model-download and PDF-ingestion layers, with
+  Docker layer-cache reuse added across builds.</p>
+
+  <div class="chart">
+   <div class="chart-title"><b>Tokens per query</b><span class="delta">−54%</span></div>
+   <div class="chart-row"><span class="cat">Before</span><div class="track"><div class="fill before" style="width:100%"></div></div><span class="val">6,534</span></div>
+   <div class="chart-row"><span class="cat">After</span><div class="track"><div class="fill after" style="width:45.7%"></div></div><span class="val">2,989</span></div>
+  </div>
+  <p style="font-size:12.5px;color:var(--text-dim);margin:-6px 0 0">Same prompt, tested live
+  against Vertex AI — with Gemini's "thinking" step disabled, no more token competition between
+  reasoning and the visible answer.</p>
+ </section>
+
+ <section id="optimal">
+  <div class="sec-label"><h2>Was it the optimal choice?</h2></div>
+  <div class="constraint-box">
+   <p><b>The one constraint that shaped every decision above:</b> the $300 GCP trial credit
+   explicitly excludes GPUs, Cloud Marketplace, quota increases, and the separate Google AI Studio
+   Gemini endpoint. Every choice on this page optimizes within a CPU-only, serverless envelope —
+   not in the abstract.</p>
+  </div>
+  <div class="split">
+   <div class="split-col good">
+    <h3 style="color:var(--good)">Sound, given that constraint</h3>
+    <ul>
+     <li><b>Cloud Run over a VM or Kubernetes</b> — scales to zero between sessions, no cluster to
+     operate for a single-service app.</li>
+     <li><b>Full-size retrieval models</b> — Cloud Run's memory ceiling made the accuracy upgrade
+     free; a smaller host would have forced a real quality tradeoff.</li>
+     <li><b>Gemini Flash over self-hosted GPU inference</b> — matches the free-credit billing
+     category, no GPU/model-hosting to operate.</li>
+     <li><b>Every resource increase was incident-driven</b>, not pre-emptive — spend tracks
+     verified need, not guesswork.</li>
+    </ul>
+   </div>
+   <div class="split-col watch">
+    <h3 style="color:var(--warn)">Would change at production scale</h3>
+    <ul>
+     <li><b>Cold-start latency (~2 min)</b> is fine for a demo, not production — GPU-backed serving
+     would cut this to seconds once GPUs are billable.</li>
+     <li><b>Concurrency capped at 1</b> means N simultaneous users cost N cold-started instances —
+     needs warm capacity at real traffic.</li>
+     <li><b>One source document indexed</b> — scaling the library needs an ingestion and
+     vector-store plan.</li>
+     <li><b>Passages leave the environment</b> for generation — fine for a public report, worth a
+     deliberate sign-off before indexing anything non-public.</li>
+     <li><b>The test suite is 3 questions</b> — scoped to grow to 30–50 before real reliance.</li>
+    </ul>
+   </div>
+  </div>
+  <div class="verdict">Given the brief — prove out an internal document-intelligence tool with
+  <b>no cost risk</b> inside a trial budget — this is a well-justified, evidence-tuned
+  architecture, not a shortcut. The right-hand list is exactly what to revisit before a production
+  or multi-document commitment, not a flaw in what's been built so far.</div>
+ </section>
+
+ <section id="status">
+  <div class="sec-label"><h2>Current status</h2></div>
+  <p class="lede">Deployed and verified end-to-end against live traffic: health check, a real
+  multi-evidence question with citations, and genuinely concurrent requests, all confirmed
+  working. This is a working, tested deployment — not a proof of concept that's never seen real
+  traffic — but a small-scale one: light usage, one source document, a young test suite. Treat it
+  accordingly, and revisit the right-hand column above before scaling it up.</p>
+ </section>
+
+ <footer>
+  <span>Every incident, fix, and number above is drawn from actual Cloud Run / Vertex AI logs and
+  live tests captured during deployment — not projected.</span>
+  <span class="links">
+   <a href="https://ppl-enterprise-intelligence-40095824724.us-central1.run.app">Live app ↗</a>
+   <a href="https://github.com/Midnight-W4lker/ppl-enterprise-intelligence">Source ↗</a>
+  </span>
+ </footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PPL Scaling Roadmap</title>
+<style>
+:root{
+  --bg:#f2f4f7; --surface:#ffffff; --surface-2:#e8edf2; --border:#d7dee6;
+  --text:#16202b; --text-dim:#5c6b7a;
+  --accent:#a9762e; --accent-2:#2c6fa3;
+  --good:#1f8a5f; --warn:#a3821f; --bad:#a35a1f;
+  --font-display:Georgia,"Iowan Old Style","Palatino Linotype","Book Antiqua",serif;
+  --font-body:-apple-system,"Segoe UI","Helvetica Neue",Arial,sans-serif;
+  --font-mono:ui-monospace,"Cascadia Code","SF Mono",Consolas,"Liberation Mono",monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b0f14; --surface:#121820; --surface-2:#1a222c; --border:#263140;
+    --text:#e8edf3; --text-dim:#8ea0b3;
+    --accent:#d6b36a; --accent-2:#5aa8dd;
+    --good:#5fd897; --warn:#e0c357; --bad:#e08a57;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b0f14; --surface:#121820; --surface-2:#1a222c; --border:#263140;
+  --text:#e8edf3; --text-dim:#8ea0b3;
+  --accent:#d6b36a; --accent-2:#5aa8dd;
+  --good:#5fd897; --warn:#e0c357; --bad:#e08a57;
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+::selection{background:var(--accent);color:var(--bg)}
+a{color:var(--accent-2)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
+
+.page{max-width:860px;margin:0 auto;padding:64px 28px 96px}
+
+header.doc-head{margin-bottom:12px}
+.eyebrow{font:700 12px/1 var(--font-body);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 16px}
+h1{font:400 38px/1.16 var(--font-display);margin:0 0 18px;text-wrap:balance;letter-spacing:-.01em}
+.standfirst{font-size:18px;line-height:1.62;color:var(--text-dim);max-width:68ch;margin:0 0 22px}
+.doc-meta{display:flex;gap:22px;flex-wrap:wrap;font-size:13px;color:var(--text-dim);border-top:1px solid var(--border);padding-top:16px}
+.doc-meta b{color:var(--text);font-weight:600}
+
+nav.toc{margin:32px 0 0;padding:18px 22px;background:var(--surface);border:1px solid var(--border);border-radius:10px}
+.toc p{margin:0 0 10px;font:700 11px var(--font-body);text-transform:uppercase;letter-spacing:.08em;color:var(--text-dim)}
+.toc ol{margin:0;padding-left:20px;columns:2;column-gap:24px;font-size:14px}
+.toc li{margin-bottom:6px;break-inside:avoid}
+.toc a{color:var(--text);text-decoration:none}
+.toc a:hover{color:var(--accent-2)}
+
+section{margin-top:64px;scroll-margin-top:20px}
+.sec-label{margin:0 0 20px}
+h2{font:400 24px/1.3 var(--font-display);margin:0;letter-spacing:-.005em}
+h3{font:700 13.5px var(--font-body);text-transform:uppercase;letter-spacing:.06em;margin:26px 0 12px;color:var(--text-dim)}
+p{margin:0 0 16px}
+.lede{font-size:16.5px;color:var(--text-dim);max-width:68ch}
+code{font-family:var(--font-mono);font-size:.92em;background:var(--surface-2);padding:1px 5px;border-radius:4px;color:var(--text)}
+
+.diagram-wrap{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:22px 22px 18px;margin:18px 0 8px;overflow-x:auto}
+.diagram-wrap figure{margin:0}
+.diagram-wrap svg{width:100%;height:auto;display:block;min-width:560px;color:var(--text)}
+.diagram-wrap figcaption{font-size:13px;color:var(--text-dim);margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+
+.twrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px;margin:18px 0}
+table{width:100%;border-collapse:collapse;font-size:14.5px;background:var(--surface)}
+th,td{text-align:left;padding:13px 16px;vertical-align:top;border-bottom:1px solid var(--border)}
+thead th{background:var(--surface-2);font:700 11px var(--font-body);text-transform:uppercase;letter-spacing:.06em;color:var(--text-dim);white-space:nowrap}
+tbody tr:last-child td{border-bottom:none}
+tbody th{background:var(--surface-2);font-weight:700;font-size:13.5px;white-space:nowrap}
+td.why{color:var(--text-dim)}
+
+.callout{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:8px;padding:16px 20px;margin:16px 0}
+.callout p{margin:0;font-size:14.5px;color:var(--text-dim)}
+.callout b{color:var(--text)}
+
+.timeline{display:flex;flex-direction:column;gap:0;border-left:2px solid var(--border);margin-left:9px}
+.tl-item{position:relative;padding:2px 0 30px 28px}
+.tl-item:last-child{padding-bottom:0}
+.tl-item::before{content:attr(data-n);position:absolute;left:-19px;top:0;width:34px;height:34px;border-radius:50%;background:var(--surface);border:2px solid var(--border);display:grid;place-items:center;font:700 13px var(--font-mono);color:var(--accent)}
+.tl-h{font:700 15px var(--font-body);margin:2px 0 6px}
+.tl-item p{color:var(--text-dim);font-size:14px;margin:0}
+
+.fork{background:var(--surface-2);border-radius:10px;padding:20px 22px;margin:16px 0}
+.fork p{margin:0;font-size:14.5px;color:var(--text-dim)}
+.fork b{color:var(--text)}
+
+footer{margin-top:76px;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:13px;color:var(--text-dim)}
+footer a{color:var(--text-dim);text-decoration:underline;text-decoration-color:var(--border)}
+footer a:hover{color:var(--accent-2);text-decoration-color:var(--accent-2)}
+.links{display:flex;gap:18px;flex-wrap:wrap}
+
+@media(max-width:600px){
+  .page{padding:44px 18px 64px}
+  h1{font-size:28px}
+  .toc ol{columns:1}
+}
+</style>
+</head>
+<body>
+
+<div class="page">
+
+ <header class="doc-head">
+  <p class="eyebrow">Scaling roadmap — prepared for DCBA</p>
+  <h1>Scaling PPL Enterprise Intelligence to company level</h1>
+  <p class="standfirst">The current deployment proves the pattern on one document with no access
+  control. Scaling it company-wide changes the <i>shape</i> of the problem, not just its size —
+  three things that are non-issues at demo scale become the hard part: who's allowed to see what,
+  where documents actually live, and what "the data" even means once SAP is in scope.</p>
+  <div class="doc-meta">
+   <span><b>Anchors</b> · Microsoft 365 + SAP</span>
+   <span><b>Prepared</b> · 18 August 2026</span>
+  </div>
+ </header>
+
+ <nav class="toc">
+  <p>On this page</p>
+  <ol>
+   <li><a href="#identity">Identity first</a></li>
+   <li><a href="#documents">Documents at scale &amp; permissions</a></li>
+   <li><a href="#sap">SAP is a different problem</a></li>
+   <li><a href="#fork">The platform fork</a></li>
+   <li><a href="#surface">Where people work</a></li>
+   <li><a href="#infra">Infrastructure at scale</a></li>
+   <li><a href="#rollout">Phased rollout</a></li>
+  </ol>
+ </nav>
+
+ <section id="architecture">
+  <div class="sec-label"><h2>Target architecture</h2></div>
+  <p class="lede">One picture of where this is heading — identity gated by Entra ID, two very
+  different data sources feeding one permission-aware retrieval step, and delivery back into the
+  tools people already use.</p>
+  <div class="diagram-wrap">
+   <figure>
+    <svg viewBox="0 0 720 480" role="img" aria-label="An employee signed in via Microsoft Entra ID reaches the assistant through Teams or SharePoint. Their question goes to a permission-aware retrieval step fed by SharePoint and OneDrive documents on one side and SAP data on the other. Gemini on Vertex AI generates a cited answer, returned to Teams or SharePoint.">
+     <defs>
+      <marker id="arrA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+       <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+      </marker>
+     </defs>
+     <g fill="none" stroke="currentColor" stroke-width="1.4">
+      <line x1="342" y1="66" x2="220" y2="96" marker-end="url(#arrA)"/>
+      <line x1="378" y1="66" x2="500" y2="96" marker-end="url(#arrA)"/>
+      <line x1="220" y1="150" x2="300" y2="204" marker-end="url(#arrA)"/>
+      <line x1="500" y1="150" x2="425" y2="204" marker-end="url(#arrA)"/>
+      <line x1="178" y1="242" x2="248" y2="242" marker-end="url(#arrA)"/>
+      <line x1="542" y1="242" x2="472" y2="242" marker-end="url(#arrA)"/>
+      <line x1="360" y1="280" x2="360" y2="338" marker-end="url(#arrA)"/>
+      <line x1="360" y1="400" x2="360" y2="418" marker-end="url(#arrA)"/>
+     </g>
+
+     <rect x="270" y="16" width="180" height="50" rx="8" fill="none" stroke="currentColor" stroke-width="1.4"/>
+     <text x="360" y="37" text-anchor="middle" font-size="12.5" fill="currentColor">Employee</text>
+     <text x="360" y="53" text-anchor="middle" font-size="10.2" fill="currentColor" opacity="0.65">signed in via Microsoft Entra ID</text>
+
+     <rect x="130" y="96" width="170" height="54" rx="8" fill="none" stroke="currentColor" stroke-width="1.4"/>
+     <text x="215" y="119" text-anchor="middle" font-size="12.5" fill="currentColor">Microsoft Teams</text>
+     <text x="215" y="135" text-anchor="middle" font-size="10.2" fill="currentColor" opacity="0.65">bot, existing workflow</text>
+
+     <rect x="420" y="96" width="170" height="54" rx="8" fill="none" stroke="currentColor" stroke-width="1.4"/>
+     <text x="505" y="119" text-anchor="middle" font-size="12.5" fill="currentColor">SharePoint</text>
+     <text x="505" y="135" text-anchor="middle" font-size="10.2" fill="currentColor" opacity="0.65">embedded web part</text>
+
+     <rect x="8" y="210" width="170" height="64" rx="8" fill="none" stroke="currentColor" stroke-width="1.4"/>
+     <text x="93" y="235" text-anchor="middle" font-size="12" fill="currentColor">SharePoint &amp; OneDrive</text>
+     <text x="93" y="251" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.65">documents · Microsoft Graph API</text>
+
+     <rect x="250" y="204" width="220" height="76" rx="8" fill="none" style="stroke:var(--accent)" stroke-width="1.6"/>
+     <text x="360" y="228" text-anchor="middle" font-size="12.5" fill="currentColor">Permission-aware retrieval</text>
+     <text x="360" y="245" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.65">evidence filtered against the asking</text>
+     <text x="360" y="259" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.65">user's actual Graph permissions</text>
+
+     <rect x="542" y="210" width="170" height="64" rx="8" fill="none" stroke="currentColor" stroke-width="1.4"/>
+     <text x="627" y="235" text-anchor="middle" font-size="12.5" fill="currentColor">SAP</text>
+     <text x="627" y="251" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.65">batch export + live OData call</text>
+
+     <rect x="250" y="340" width="220" height="60" rx="8" fill="none" stroke="currentColor" stroke-width="1.4"/>
+     <text x="360" y="365" text-anchor="middle" font-size="12.5" fill="currentColor">Gemini 2.5 Flash</text>
+     <text x="360" y="381" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.65">Vertex AI · cites evidence only</text>
+
+     <rect x="250" y="420" width="220" height="50" rx="8" fill="none" stroke="currentColor" stroke-width="1.4"/>
+     <text x="360" y="450" text-anchor="middle" font-size="12.5" fill="currentColor">Cited answer → Teams / SharePoint</text>
+    </svg>
+    <figcaption>Two delivery surfaces, one identity gate, and two structurally different data
+    sources converging on a single retrieval step that never returns evidence the asking user
+    couldn't already open themselves.</figcaption>
+   </figure>
+  </div>
+ </section>
+
+ <section id="identity">
+  <div class="sec-label"><h2>Identity comes before everything else</h2></div>
+  <p class="lede">The deployed app currently runs unauthenticated — a public URL, no login. Correct
+  for a review demo, disqualifying for company rollout. Since PPL's identity provider is already
+  <b style="color:var(--text)">Microsoft Entra ID</b>, the right move is SSO against it, not a
+  separate account system: employees sign in with the credentials they already use for Outlook and
+  Teams. Nothing else on this page is worth building until this is in place.</p>
+ </section>
+
+ <section id="documents">
+  <div class="sec-label"><h2>Documents at scale, and the permission problem</h2></div>
+  <p class="lede">Today, a single PDF is committed to the repo and baked into the container image
+  at build time — that doesn't scale past a handful of files. Ingestion needs to pull from
+  SharePoint and OneDrive via the Microsoft Graph API instead, watching for changes rather than
+  rebuilding an image per document.</p>
+
+  <h3>The mechanism that actually matters</h3>
+  <p class="lede">SharePoint already enforces who can open what. A naive RAG system indexes
+  everything into one shared pool and answers from it regardless of who's asking — which means it
+  can cite a document a given employee couldn't otherwise open. This has to be enforced at
+  retrieval time, per piece of evidence, not assumed away.</p>
+
+  <div class="diagram-wrap">
+   <figure>
+    <svg viewBox="0 0 760 300" role="img" aria-label="A question from a specific user retrieves candidate evidence, which is then checked against that user's actual SharePoint permissions. Evidence they're permitted to see is kept and passed to the model; evidence they aren't permitted to see is dropped before it ever reaches the model.">
+     <defs>
+      <marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+       <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+      </marker>
+     </defs>
+     <g fill="none" stroke="currentColor" stroke-width="1.4">
+      <line x1="156" y1="140" x2="192" y2="140" marker-end="url(#arrB)"/>
+      <line x1="346" y1="140" x2="382" y2="140" marker-end="url(#arrB)"/>
+      <line x1="576" y1="120" x2="626" y2="60" marker-end="url(#arrB)"/>
+      <line x1="576" y1="160" x2="626" y2="238" marker-end="url(#arrB)"/>
+     </g>
+
+     <rect x="16" y="112" width="140" height="56" rx="8" fill="none" stroke="currentColor" stroke-width="1.4"/>
+     <text x="86" y="136" text-anchor="middle" font-size="12" fill="currentColor">Question</text>
+     <text x="86" y="152" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.65">asked by jane@ppl.com</text>
+
+     <rect x="196" y="112" width="150" height="56" rx="8" fill="none" stroke="currentColor" stroke-width="1.4"/>
+     <text x="271" y="136" text-anchor="middle" font-size="12" fill="currentColor">Candidate evidence</text>
+     <text x="271" y="152" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.65">unfiltered, from search + rerank</text>
+
+     <rect x="386" y="100" width="190" height="80" rx="8" fill="none" style="stroke:var(--accent-2)" stroke-width="1.6"/>
+     <text x="481" y="124" text-anchor="middle" font-size="12" fill="currentColor">Permission check</text>
+     <text x="481" y="140" text-anchor="middle" font-size="9.8" fill="currentColor" opacity="0.65">does this user have SharePoint</text>
+     <text x="481" y="153" text-anchor="middle" font-size="9.8" fill="currentColor" opacity="0.65">access to this evidence's source?</text>
+
+     <text x="600" y="82" text-anchor="middle" font-size="10.5" style="fill:var(--good)">yes</text>
+     <text x="600" y="205" text-anchor="middle" font-size="10.5" style="fill:var(--bad)">no</text>
+
+     <rect x="630" y="20" width="120" height="56" rx="8" fill="none" style="stroke:var(--good)" stroke-width="1.6"/>
+     <text x="690" y="44" text-anchor="middle" font-size="12" fill="currentColor">Kept</text>
+     <text x="690" y="60" text-anchor="middle" font-size="9.8" fill="currentColor" opacity="0.65">passed to the model</text>
+
+     <rect x="630" y="224" width="120" height="56" rx="8" fill="none" style="stroke:var(--bad)" stroke-width="1.6" opacity="0.85"/>
+     <text x="690" y="248" text-anchor="middle" font-size="12" fill="currentColor">Dropped</text>
+     <text x="690" y="264" text-anchor="middle" font-size="9.8" fill="currentColor" opacity="0.65">never reaches the model</text>
+    </svg>
+    <figcaption>Every candidate piece of evidence is checked against the asking user's real
+    permissions before the model ever sees it — not filtered from the answer afterward, excluded
+    from the model's input entirely.</figcaption>
+   </figure>
+  </div>
+
+  <p style="font-size:13.5px;color:var(--text-dim)">Skipping this is the most common way an
+  enterprise RAG rollout turns into a security incident instead of a productivity win. It also
+  forces a move off the current single index file baked into the container to a real managed
+  vector store with incremental updates and metadata filtering (department, sensitivity, date).</p>
+ </section>
+
+ <section id="sap">
+  <div class="sec-label"><h2>SAP is a different kind of problem</h2></div>
+  <p class="lede">SAP holds structured operational and financial data, not prose. Pointing the
+  existing PDF pipeline at it directly is the wrong shape of solution — two real paths exist
+  instead, and they can coexist.</p>
+
+  <div class="diagram-wrap">
+   <figure>
+    <svg viewBox="0 0 680 320" role="img" aria-label="SAP data reaches the assistant through two paths: a scheduled export indexed as table-row evidence for stable figures, and a live tool-call for real-time figures. Both are cited with the same discipline in the final answer.">
+     <defs>
+      <marker id="arrC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+       <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+      </marker>
+     </defs>
+     <g fill="none" stroke="currentColor" stroke-width="1.4">
+      <line x1="310" y1="66" x2="180" y2="100" marker-end="url(#arrC)"/>
+      <line x1="370" y1="66" x2="500" y2="100" marker-end="url(#arrC)"/>
+      <line x1="155" y1="156" x2="155" y2="190" marker-end="url(#arrC)"/>
+      <line x1="525" y1="156" x2="525" y2="190" marker-end="url(#arrC)"/>
+      <line x1="180" y1="246" x2="290" y2="270" marker-end="url(#arrC)"/>
+      <line x1="500" y1="246" x2="400" y2="270" marker-end="url(#arrC)"/>
+     </g>
+
+     <rect x="270" y="16" width="140" height="50" rx="8" fill="none" stroke="currentColor" stroke-width="1.4"/>
+     <text x="340" y="46" text-anchor="middle" font-size="12.5" fill="currentColor">SAP</text>
+
+     <rect x="60" y="100" width="190" height="56" rx="8" fill="none" stroke="currentColor" stroke-width="1.4"/>
+     <text x="155" y="123" text-anchor="middle" font-size="12" fill="currentColor">Scheduled export</text>
+     <text x="155" y="139" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.65">SAP BW / Datasphere → table snapshot</text>
+
+     <rect x="430" y="100" width="190" height="56" rx="8" fill="none" stroke="currentColor" stroke-width="1.4"/>
+     <text x="525" y="123" text-anchor="middle" font-size="12" fill="currentColor">Live tool-call</text>
+     <text x="525" y="139" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.65">model invokes a read-only OData query</text>
+
+     <rect x="60" y="190" width="190" height="56" rx="8" fill="none" stroke="currentColor" stroke-width="1.4"/>
+     <text x="155" y="213" text-anchor="middle" font-size="12" fill="currentColor">Indexed table-row evidence</text>
+     <text x="155" y="229" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.65">same pattern as PDF tables</text>
+
+     <rect x="430" y="190" width="190" height="56" rx="8" fill="none" stroke="currentColor" stroke-width="1.4"/>
+     <text x="525" y="213" text-anchor="middle" font-size="12" fill="currentColor">Real-time figure</text>
+     <text x="525" y="229" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.65">cited by system · table · field</text>
+
+     <rect x="245" y="270" width="190" height="42" rx="8" fill="none" style="stroke:var(--accent)" stroke-width="1.6"/>
+     <text x="340" y="296" text-anchor="middle" font-size="11.5" fill="currentColor">Cited in the answer — same discipline</text>
+    </svg>
+    <figcaption>Whether a figure comes from a scheduled export or a live query, it reaches the
+    final answer under the same rule the PDF pipeline already enforces: cite the exact field, never
+    the vibe of the number.</figcaption>
+   </figure>
+  </div>
+
+  <div class="callout">
+   <p><b>Worth an explicit position, not a silent gap:</b> SAP ships its own AI layer (Joule, built
+   on SAP AI Core) for querying SAP data natively. The credible division of labor is this tool
+   owning unstructured documents — reports, policies, contracts, board materials — and SAP's own AI
+   owning live SAP queries, not reinventing what SAP already provides.</p>
+  </div>
+ </section>
+
+ <section id="fork">
+  <div class="sec-label"><h2>The platform fork worth deciding explicitly</h2></div>
+  <p class="lede">Everything above is written as "integrate SharePoint and SAP into the current GCP
+  app via API." Since identity, documents, and the delivery surface all already live in
+  Microsoft's ecosystem, the honest alternative is worth naming directly.</p>
+
+  <div class="twrap">
+   <table>
+    <thead><tr><th></th><th>Stay on GCP, integrate via API</th><th>Rebuild natively on Azure</th></tr></thead>
+    <tbody>
+     <tr><th>Identity</th><td class="why">Federate to Entra ID — an extra hop</td><td class="why">Entra ID is native</td></tr>
+     <tr><th>Document search</th><td class="why">SharePoint via Graph API + Vertex AI Vector Search</td><td class="why">Azure AI Search — built-in SharePoint connector</td></tr>
+     <tr><th>Generation</th><td class="why">Vertex AI Gemini — already proven in this deployment</td><td class="why">Azure OpenAI</td></tr>
+     <tr><th>What's preserved</th><td class="why">The retrieval/reliability design already built and tested here</td><td class="why">Nothing carries over as-is — rebuilt on a new stack</td></tr>
+     <tr><th>What's simpler</th><td class="why">Nothing structurally — every integration point is a bridge</td><td class="why">Fewer bridges — identity, documents, and compute are one vendor</td></tr>
+    </tbody>
+   </table>
+  </div>
+  <div class="fork"><p>This is a real decision, not a foregone conclusion. The case for GCP is
+  <b>don't discard working, tested infrastructure</b>; the case for Azure is <b>stop building
+  bridges to the ecosystem your data and identity already live in</b>. Both are defensible — it
+  shouldn't be decided by default.</p></div>
+ </section>
+
+ <section id="surface">
+  <div class="sec-label"><h2>Meet people where they already work</h2></div>
+  <p class="lede">A standalone URL is fine for a demo; for adoption, the surface should be a
+  <b style="color:var(--text)">Microsoft Teams bot</b> (Bot Framework + Azure Bot Service calling
+  the same backend) and/or a <b style="color:var(--text)">SharePoint web part</b> — not a separate
+  destination people have to remember to visit. Both appear in the target architecture diagram
+  above as the two entry points into the same permission-aware pipeline.</p>
+ </section>
+
+ <section id="infra">
+  <div class="sec-label"><h2>Infrastructure, once it's not a free-trial budget</h2></div>
+  <p class="lede">This is where offloading retrieval compute to a managed service — raised
+  separately, and true here too — stops being theoretical: at real company usage, GPU-backed or
+  managed embedding/reranking clearly earns its cost. Add warm capacity (<code>min-instances</code>)
+  so real users don't pay the cold-start penalty the current demo accepts, proper autoscaling for
+  concurrent departments, and per-department cost visibility if useful to PPL.</p>
+ </section>
+
+ <section id="rollout">
+  <div class="sec-label"><h2>Suggested phased rollout</h2></div>
+  <p class="lede">Each phase below is a natural checkpoint for a DCBA review, not just an
+  engineering milestone.</p>
+  <div class="timeline">
+   <div class="tl-item" data-n="1"><p class="tl-h">Identity + pilot</p><p>Entra ID SSO, one
+   department, the current single-document scope.</p></div>
+   <div class="tl-item" data-n="2"><p class="tl-h">SharePoint ingestion + permission-aware retrieval</p>
+   <p>The connector, the managed vector store, and the ACL filter — proven correct before adding
+   more documents than can be manually checked.</p></div>
+   <div class="tl-item" data-n="3"><p class="tl-h">SAP batch integration</p><p>Scheduled exports
+   indexed as table evidence; no live tool-use yet.</p></div>
+   <div class="tl-item" data-n="4"><p class="tl-h">SAP live tool-use + Teams/SharePoint delivery</p>
+   <p>The model gains the OData query tool; the product moves into the surfaces people already use
+   daily.</p></div>
+   <div class="tl-item" data-n="5"><p class="tl-h">Infrastructure scale-up</p><p>Managed/accelerated
+   retrieval compute, warm capacity, audit logging and retention formalized.</p></div>
+  </div>
+ </section>
+
+ <footer>
+  <span>Every claim about the current deployment's behavior above matches the live, verified
+  system — the scaling steps are a plan, not a completed build.</span>
+  <span class="links">
+   <a href="https://ppl-enterprise-intelligence-40095824724.us-central1.run.app">Live app ↗</a>
+   <a href="https://github.com/Midnight-W4lker/ppl-enterprise-intelligence">Source ↗</a>
+  </span>
+ </footer>
+
+</div>
+</body>
+</html>

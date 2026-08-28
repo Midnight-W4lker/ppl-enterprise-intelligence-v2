@@ -1,0 +1,16 @@
+# Staging/demo build — separate image + service from the live 'ppl-enterprise-intelligence'
+# deployment, so testing here never touches production. Otherwise identical to cloudbuild.yaml.
+options:
+  machineType: 'E2_HIGHCPU_8'
+  diskSizeGb: 60
+steps:
+  - name: 'gcr.io/cloud-builders/docker'
+    entrypoint: 'bash'
+    args:
+      - '-c'
+      - |
+        docker pull gcr.io/$PROJECT_ID/ppl-enterprise-intelligence-staging:latest || true
+        docker build --cache-from gcr.io/$PROJECT_ID/ppl-enterprise-intelligence-staging:latest -t gcr.io/$PROJECT_ID/ppl-enterprise-intelligence-staging .
+images:
+  - 'gcr.io/$PROJECT_ID/ppl-enterprise-intelligence-staging'
+timeout: 7200s

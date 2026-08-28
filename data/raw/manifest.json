@@ -1,0 +1,32 @@
+{
+  "_comment": "Authoritative document registry. Filename-based detection in app/corpus.py can derive most of this, but with several reports in the corpus the year attached to a document decides which report a question is answered from — so it is stated explicitly here rather than inferred from a filename that someone may rename. Add an entry when adding a report; app/ingest.py picks it up on the next build.",
+  "_fiscal_year_convention": "PPL's financial year ends 30 June. FY2025 means the year ended 30 June 2025. Each annual report also restates the prior year as a comparative column, which is what comparative_years records — a question about FY2023 can therefore be answered from the FY2023 report (primary) or the FY2024 report (comparative), and the answer says which.",
+  "PPL_AR_2022.pdf": {
+    "fiscal_year": 2022,
+    "document_type": "annual_report",
+    "reporting_period": "FY2022",
+    "comparative_years": [2021],
+    "title": "PPL Annual Report FY2022"
+  },
+  "PPL_AR_2023.pdf": {
+    "fiscal_year": 2023,
+    "document_type": "annual_report",
+    "reporting_period": "FY2023",
+    "comparative_years": [2022],
+    "title": "PPL Annual Report FY2023"
+  },
+  "PPL_AR_2024.pdf": {
+    "fiscal_year": 2024,
+    "document_type": "annual_report",
+    "reporting_period": "FY2024",
+    "comparative_years": [2023],
+    "title": "PPL Annual Report FY2024"
+  },
+  "PPL_AR_2025.pdf": {
+    "fiscal_year": 2025,
+    "document_type": "annual_report",
+    "reporting_period": "FY2025",
+    "comparative_years": [2024],
+    "title": "PPL Annual Report FY2025"
+  }
+}

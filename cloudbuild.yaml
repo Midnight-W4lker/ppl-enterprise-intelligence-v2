@@ -1,0 +1,33 @@
+# Use this if the default `gcloud run deploy --source .` build times out or runs low on resources
+# during the `RUN python -m app.ingest` step. That step is now materially heavier than it was for a
+# single report: four annual reports (~750 pages, ~190MB of PDFs) are extracted and embedded, and
+# table detection is the dominant cost. Deploy with:
+#   gcloud builds submit --config cloudbuild.yaml
+#   gcloud run deploy ppl-enterprise-intelligence --image gcr.io/PROJECT_ID/ppl-enterprise-intelligence --region us-central1
+#
+# Build-time budget, measured per document on this corpus: extraction runs a few minutes per
+# report, embedding ~3.7k evidence units is a few minutes more. Ingest is incremental and keyed on
+# each PDF's content hash plus a fingerprint of app/extract.py, so if data/index/cache/ is uploaded
+# with the source, unchanged reports are reused and only new ones are processed — which is what
+# keeps this flat as more years are added rather than growing with the corpus.
+options:
+  machineType: 'E2_HIGHCPU_8'   # 8 vCPU build machine instead of the default — bump further (E2_HIGHCPU_32) if this still isn't enough
+  diskSizeGb: 60                # ~6.5GB of model weights + ~190MB of PDFs + the built index, with headroom
+steps:
+  # Cloud Build runs each submission on a fresh VM — no local Docker cache survives between
+  # separate `gcloud builds submit` invocations on its own. Pulling the previous image first and
+  # passing it via --cache-from is what lets Docker reuse its layers (skipping the ~6GB
+  # model-download + PDF-ingest steps entirely) when a rebuild only touches application code.
+  # Harmless no-op on the very first build, when no previous image exists yet.
+  - name: 'gcr.io/cloud-builders/docker'
+    entrypoint: 'bash'
+    args:
+      - '-c'
+      - |
+        docker pull gcr.io/$PROJECT_ID/ppl-enterprise-intelligence:latest || true
+        docker build --cache-from gcr.io/$PROJECT_ID/ppl-enterprise-intelligence:latest -t gcr.io/$PROJECT_ID/ppl-enterprise-intelligence .
+images:
+  - 'gcr.io/$PROJECT_ID/ppl-enterprise-intelligence'
+# Raised from 3600s: a cold build now downloads ~6.5GB of weights AND ingests four reports rather
+# than one. A warm build (cache-from hit, or an uploaded ingest cache) finishes in a fraction of it.
+timeout: 7200s

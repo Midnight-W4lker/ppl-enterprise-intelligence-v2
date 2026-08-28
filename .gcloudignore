@@ -1,0 +1,29 @@
+.gcloudignore
+__pycache__/
+*.pyc
+.venv/
+.env
+.git/
+.vscode/
+.idea/
+*.log
+.dist/
+.notebook/
+tests/
+
+# ~4-5GB of local model weights — fetched at Cloud Build time by app/download_models.py instead,
+# never uploaded as source.
+models/*
+!models/.gitkeep
+
+# Rebuilt on every image build by app/ingest.py — no need to upload the built index itself.
+data/index/*
+!data/index/.gitkeep
+# ...but DO upload the per-document ingest cache when it exists. Each entry is keyed by the source
+# PDF's content hash, the schema version and a fingerprint of app/extract.py, so it can only be
+# reused for a document whose file and extraction pipeline are both byte-identical — a stale entry
+# cannot be silently picked up. Uploading it lets Cloud Build skip re-extracting and re-embedding
+# reports that have not changed, which is the difference between a multi-minute and a near-instant
+# ingest step as more years are added. Delete the folder to force a full rebuild.
+!data/index/cache/
+!data/index/cache/**

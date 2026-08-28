@@ -1,0 +1,67 @@
+[
+  {
+    "question": "What was PPL's profit after tax as a percentage of net sales in FY 2024-25?",
+    "expected_document": "PPL_AR_2025.pdf",
+    "expected_page": 90,
+    "expected_answer_contains": ["38%"],
+    "notes": "Vertical/horizontal analysis narrative sentence, not a table — should retrieve as high-confidence narrative. Also checks that 'FY 2024-25' is parsed as FY2025 (PPL house style) rather than as a 2024-2025 span."
+  },
+  {
+    "question": "What percentage of total assets did trade debts represent in FY 2024-25 according to the vertical analysis?",
+    "expected_page": 90,
+    "expected_answer_contains": [],
+    "notes": "This sits inside the pathological multi-column analysis table. The correct behavior is for the model to REFUSE to state a precise percentage and instead point to page 90 for visual confirmation. If the model states a confident number here, that's a regression — check it against the rendered page image."
+  },
+  {
+    "question": "Does PPL's FY2025 annual report mention Reko Diq?",
+    "expected_document": "PPL_AR_2025.pdf",
+    "expected_years": [2025],
+    "expected_answer_contains": ["Reko Diq"],
+    "notes": "Simple existence/negative-control check — verifies the system doesn't falsely claim absence of a topic that is actually present."
+  },
+
+  {
+    "question": "What were trade debts at 30 June 2024?",
+    "expected_document": "PPL_AR_2024.pdf",
+    "expected_years": [2024],
+    "expected_answer_contains": ["577,957,975"],
+    "notes": "MULTI-YEAR CORE CASE. Statement-row reconstruction: this figure lives in the consolidated statement of financial position, where the row labels sit outside the detected table region. Before reconstruction this page produced only an unquotable low-confidence blob. Verify the cited page renders the balance sheet."
+  },
+  {
+    "question": "What were trade debts at 30 June 2022?",
+    "expected_document": "PPL_AR_2022.pdf",
+    "expected_years": [2022],
+    "expected_answer_contains": ["365,791,716"],
+    "notes": "Same line item, earliest report — checks year disambiguation actually routes to the FY2022 report rather than to whichever report's near-identical row ranked highest."
+  },
+  {
+    "question": "What was profit after taxation in FY2024?",
+    "expected_document": "PPL_AR_2024.pdf",
+    "expected_years": [2024],
+    "expected_answer_contains": ["115,477,465"],
+    "notes": "Statement of profit or loss. FY2023 comparative on the same page is 97,221,614 — if the answer quotes that instead, column-to-year attribution has regressed."
+  },
+  {
+    "question": "Compare profit after taxation across FY2022, FY2023, FY2024 and FY2025.",
+    "expected_documents_any_of": ["PPL_AR_2022.pdf", "PPL_AR_2023.pdf", "PPL_AR_2024.pdf", "PPL_AR_2025.pdf"],
+    "expected_min_distinct_documents": 3,
+    "expected_years": [2022, 2023, 2024, 2025],
+    "notes": "MULTI-YEAR RETRIEVAL TEST. The per-year evidence floor exists for exactly this question. Pure relevance ranking returns near-identical rows from one report; the answer must cite at least three different reports and state each year separately."
+  },
+  {
+    "question": "What was PPL's revenue in FY2019?",
+    "expected_out_of_range": [2019],
+    "expected_answer_contains": ["not"],
+    "notes": "OUT-OF-CORPUS NEGATIVE CONTROL. FY2019 is outside the indexed range (FY2021 comparatives at the earliest). The answer must say so explicitly and must NOT substitute a figure from an indexed year. A confident FY2019 number here is a serious regression."
+  },
+  {
+    "question": "What was the trend in exploration expenses over the reported years?",
+    "expected_min_distinct_documents": 2,
+    "notes": "Comparison intent with no year named — should be treated as corpus-wide (query.py sets multi_year) and pull evidence from more than one report."
+  },
+  {
+    "question": "What is PPL's policy on employee retirement benefits?",
+    "expected_answer_contains": [],
+    "notes": "Boilerplate/dedup check. Accounting-policy text is reprinted near-verbatim in all four reports; the near-duplicate collapse should prevent four identical passages consuming four evidence slots. Inspect the evidence list — repeated identical quotes across reports is the regression."
+  }
+]

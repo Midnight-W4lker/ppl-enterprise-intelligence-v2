@@ -1,0 +1,473 @@
+<title>Multi-Year Corpus Expansion</title>
+<style>
+:root{
+  --ground:#f4f7f7; --surface:#ffffff; --sunk:#e9eeef; --seam:#d2dadb;
+  --ink:#0f1617; --ink-2:#48575a; --ink-3:#6e7d80;
+  --accent:#0d5c63; --accent-soft:#dbebec; --accent-line:#0d5c63;
+  --good:#1c6644; --warn:#8d5c10; --bad:#95312a;
+  --good-bg:#e0efe7; --warn-bg:#f6ecd9; --bad-bg:#f6e2df;
+  --shadow:0 1px 2px rgba(15,22,23,.06), 0 8px 24px -16px rgba(15,22,23,.24);
+  --serif:Georgia,"Iowan Old Style","Times New Roman",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,Roboto,sans-serif;
+  --mono:ui-monospace,"Cascadia Mono","SFMono-Regular",Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ground:#0b1112; --surface:#121a1b; --sunk:#0e1617; --seam:#233130;
+    --ink:#e7eded; --ink-2:#a2b0b1; --ink-3:#7b8889;
+    --accent:#4bb4bb; --accent-soft:#10312f; --accent-line:#2c7d83;
+    --good:#57b98a; --warn:#d8a04a; --bad:#e28170;
+    --good-bg:#10281e; --warn-bg:#2a2113; --bad-bg:#2b1815;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -16px rgba(0,0,0,.7);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0b1112; --surface:#121a1b; --sunk:#0e1617; --seam:#233130;
+  --ink:#e7eded; --ink-2:#a2b0b1; --ink-3:#7b8889;
+  --accent:#4bb4bb; --accent-soft:#10312f; --accent-line:#2c7d83;
+  --good:#57b98a; --warn:#d8a04a; --bad:#e28170;
+  --good-bg:#10281e; --warn-bg:#2a2113; --bad-bg:#2b1815;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -16px rgba(0,0,0,.7);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--ground); color:var(--ink);
+  font:16.5px/1.62 var(--sans);
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:860px; margin:0 auto; padding:0 26px 120px}
+h1,h2,h3{font-family:var(--serif); font-weight:700; text-wrap:balance; margin:0}
+h1{font-size:clamp(34px,5.4vw,52px); line-height:1.06; letter-spacing:-.018em}
+h2{font-size:clamp(23px,3vw,30px); line-height:1.15; letter-spacing:-.012em}
+h3{font-size:19px; line-height:1.25}
+p{margin:0}
+a{color:var(--accent)}
+code{font-family:var(--mono); font-size:.88em; background:var(--sunk); padding:.12em .38em; border-radius:3px; border:1px solid var(--seam)}
+
+.eyebrow{
+  font-family:var(--mono); font-size:11.5px; letter-spacing:.16em;
+  text-transform:uppercase; color:var(--ink-3);
+}
+
+/* ---------- masthead ---------- */
+header.top{padding:64px 0 0}
+.rule{height:2px; background:var(--accent-line); margin:22px 0 0}
+h1.title{margin-top:24px}
+.standfirst{
+  font-family:var(--serif); font-size:clamp(18px,2.2vw,21px); line-height:1.5;
+  color:var(--ink-2); margin-top:20px; max-width:66ch;
+}
+.byline{
+  display:flex; flex-wrap:wrap; gap:8px 22px; margin-top:22px;
+  font-family:var(--mono); font-size:12px; color:var(--ink-3);
+}
+
+/* ---------- stat strip ---------- */
+.stats{
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:1px; background:var(--seam); border:1px solid var(--seam);
+  border-radius:8px; overflow:hidden; margin-top:34px;
+}
+.stat{background:var(--surface); padding:16px 18px; display:flex; flex-direction:column; gap:5px}
+.stat .n{font-family:var(--serif); font-size:27px; line-height:1; font-variant-numeric:tabular-nums}
+.stat .l{font-family:var(--mono); font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-3)}
+
+/* ---------- sections ---------- */
+section{margin-top:64px}
+section > h2{padding-bottom:12px; border-bottom:1px solid var(--seam)}
+.body{display:flex; flex-direction:column; gap:17px; margin-top:22px; max-width:72ch}
+.body p{color:var(--ink-2)}
+.body strong{color:var(--ink); font-weight:600}
+
+/* ---------- numbered findings ---------- */
+.finding{
+  background:var(--surface); border:1px solid var(--seam); border-radius:10px;
+  padding:24px 26px; box-shadow:var(--shadow); margin-top:20px;
+}
+.finding > .head{display:flex; gap:15px; align-items:baseline}
+.finding .num{
+  font-family:var(--mono); font-size:12px; font-weight:700; color:var(--accent);
+  border:1px solid var(--accent-line); border-radius:4px; padding:2px 7px; flex:none;
+}
+.finding .body{margin-top:15px}
+
+.verdict{
+  margin-top:17px; padding:13px 16px; border-radius:7px; background:var(--sunk);
+  border-left:3px solid var(--accent-line); font-size:15px; color:var(--ink-2);
+}
+.verdict b{color:var(--ink)}
+
+/* ---------- tables ---------- */
+.tw{overflow-x:auto; margin-top:22px; border:1px solid var(--seam); border-radius:8px; background:var(--surface)}
+table{border-collapse:collapse; width:100%; font-size:14.5px; min-width:520px}
+th,td{padding:11px 15px; text-align:left; border-bottom:1px solid var(--seam); vertical-align:top}
+thead th{
+  font-family:var(--mono); font-size:10.5px; letter-spacing:.09em; text-transform:uppercase;
+  color:var(--ink-3); background:var(--sunk); font-weight:600; white-space:nowrap;
+}
+tbody tr:last-child td{border-bottom:0}
+td.num{font-variant-numeric:tabular-nums; white-space:nowrap; font-family:var(--mono); font-size:13px}
+.pill{
+  display:inline-block; font-family:var(--mono); font-size:11px; font-weight:600;
+  padding:2px 8px; border-radius:11px; white-space:nowrap;
+}
+.pill.up{background:var(--good-bg); color:var(--good)}
+.pill.down{background:var(--bad-bg); color:var(--bad)}
+.pill.flat{background:var(--sunk); color:var(--ink-3)}
+
+/* ---------- evidence sample ---------- */
+.sample{
+  margin-top:20px; background:var(--sunk); border:1px solid var(--seam);
+  border-radius:8px; overflow:hidden;
+}
+.sample .cap{
+  font-family:var(--mono); font-size:10.5px; letter-spacing:.09em; text-transform:uppercase;
+  color:var(--ink-3); padding:10px 15px; border-bottom:1px solid var(--seam); background:var(--surface);
+}
+.sample pre{
+  margin:0; padding:15px; overflow-x:auto; font-family:var(--mono);
+  font-size:12.5px; line-height:1.6; color:var(--ink-2); white-space:pre;
+}
+.sample pre .hl{color:var(--accent); font-weight:600}
+.sample pre .no{color:var(--bad)}
+
+/* ---------- flow ---------- */
+.flow{display:flex; flex-direction:column; gap:1px; background:var(--seam);
+  border:1px solid var(--seam); border-radius:8px; overflow:hidden; margin-top:22px}
+.step{background:var(--surface); padding:14px 18px; display:flex; gap:15px; align-items:baseline}
+.step .k{font-family:var(--mono); font-size:11px; color:var(--accent); flex:none; width:20px}
+.step .t{font-size:14.5px; color:var(--ink-2)}
+.step .t b{color:var(--ink); font-weight:600}
+.step.new{background:var(--accent-soft)}
+
+/* ---------- status list ---------- */
+.checks{display:flex; flex-direction:column; gap:10px; margin-top:22px}
+.check{display:flex; gap:12px; align-items:flex-start; font-size:15px; color:var(--ink-2)}
+.check .mk{font-family:var(--mono); font-size:11px; font-weight:700; padding:2px 7px;
+  border-radius:4px; flex:none; margin-top:1px}
+.check .mk.y{background:var(--good-bg); color:var(--good)}
+.check .mk.n{background:var(--warn-bg); color:var(--warn)}
+.check b{color:var(--ink); font-weight:600}
+
+ol.run{margin:22px 0 0; padding-left:0; list-style:none; counter-reset:s;
+  display:flex; flex-direction:column; gap:14px}
+ol.run li{counter-increment:s; display:flex; gap:14px; font-size:15px; color:var(--ink-2)}
+ol.run li::before{
+  content:counter(s); font-family:var(--mono); font-size:11px; font-weight:700; color:var(--accent);
+  border:1px solid var(--accent-line); border-radius:4px; padding:1px 7px; height:fit-content; flex:none;
+}
+ol.run li b{color:var(--ink); font-weight:600}
+
+ul.plain{margin:18px 0 0; padding-left:20px; display:flex; flex-direction:column; gap:11px;
+  color:var(--ink-2); font-size:15.5px; max-width:72ch}
+ul.plain b{color:var(--ink); font-weight:600}
+
+footer{margin-top:74px; padding-top:22px; border-top:1px solid var(--seam);
+  font-family:var(--mono); font-size:11.5px; color:var(--ink-3); line-height:1.7}
+</style>
+
+<div class="wrap">
+
+<header class="top">
+  <div class="eyebrow">PPL Enterprise Intelligence · Engineering Report</div>
+  <div class="rule"></div>
+  <h1 class="title">Multi-Year Corpus Expansion</h1>
+  <p class="standfirst">
+    Extending the RAG assistant from one annual report to four (FY2022–FY2025). Adding three
+    documents looked like a scale problem. It was a precision problem — and it surfaced two
+    extraction defects that a single-document corpus had kept invisible.
+  </p>
+  <div class="byline">
+    <span>Scope: data/raw → app/extract.py → app/rag.py</span>
+    <span>Index schema v7 → v8</span>
+    <span>Status: built &amp; unit-tested, pending first full ingest</span>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><span class="n">4</span><span class="l">Annual reports</span></div>
+    <div class="stat"><span class="n">753</span><span class="l">Pages indexed</span></div>
+    <div class="stat"><span class="n">FY22–25</span><span class="l">Primary years</span></div>
+    <div class="stat"><span class="n">FY21</span><span class="l">Earliest comparative</span></div>
+  </div>
+</header>
+
+<section>
+  <h2>What actually changes at four documents</h2>
+  <div class="body">
+    <p>
+      The corpus is small in absolute terms — roughly 3.7k evidence units before this work, and the
+      in-container FAISS and BM25 indexes remain the right choices with no change. Nothing here was
+      driven by index size.
+    </p>
+    <p>
+      What four reports break is <strong>precision</strong>. Every annual report states the same line
+      items in near-identical wording, and each prints two years side by side, so a question about
+      FY2023 has four plausible-looking sources and only two correct ones: the FY2023 report's own
+      column, and the FY2024 report's restated comparative. The system had no way to tell them apart,
+      because the year was nowhere in the text it searched.
+    </p>
+    <div class="sample">
+      <div class="cap">How a table row was indexed — before</div>
+<pre>Table on page 45 — Trade debts: June 30, 2024: 577,957,975
+<span class="no">▲ nothing here says which of the four reports this came from.</span>
+<span class="no">  Semantic search sees the FY2022 and FY2024 versions of this row</span>
+<span class="no">  as nearly the same sentence.</span></pre>
+    </div>
+    <div class="sample">
+      <div class="cap">How the same row is indexed now</div>
+<pre>PPL Annual Report FY2024 · FY2024 · <span class="hl">CONSOLIDATED FINANCIAL STATEMENTS</span> ·
+page 120 · <span class="hl">(Rupees in thousand)</span> — Statement/note table on page 120
+(AS AT JUNE 30, 2024) — <span class="hl">CURRENT ASSETS — Trade debts</span>:
+<span class="hl">FY2024</span>: 577,957,975 | <span class="hl">FY2023</span>: 513,488,874 (note 11)</pre>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Four findings</h2>
+  <div class="body">
+    <p>
+      Each of these came out of profiling the actual PDFs rather than from reasoning about them, and
+      two were not on the original work list at all.
+    </p>
+  </div>
+
+  <article class="finding">
+    <div class="head">
+      <span class="num">01</span>
+      <h3>The index could not distinguish one report's figures from another's</h3>
+    </div>
+    <div class="body">
+      <p>
+        Retrieval ran on text that never named its source document or period. Three changes address
+        it, in order of impact: a <strong>document/period/section prefix on every indexed string</strong>,
+        giving the embedding and BM25 something to separate years by; a per-record
+        <strong>list of the fiscal years each item actually describes</strong>, read from the table's own
+        column headers, so a FY2023 question can reach the FY2023 <em>column</em> of a table printed in
+        the FY2024 report; and a <strong>year filter applied before the reranker</strong>, so the expensive
+        cross-encoder pass is spent inside reports that can answer.
+      </p>
+      <p>
+        Query-year parsing is deliberately rule-based rather than a second model call — it runs on
+        every request, so it must be fast, free and reproducible. It handles PPL's own house style,
+        where <code>FY 2024-25</code> means the single year ended 30 June 2025 while <code>2022-2025</code>
+        means a four-year span. Reading that backwards silently routes the question to the wrong report.
+      </p>
+      <div class="verdict"><b>Verified:</b> 20/20 year-parsing unit tests pass, including both
+        hyphenated forms, <code>between X and Y</code> spans, relative windows ("last three years"),
+        and comparison questions that name no year at all.</div>
+    </div>
+  </article>
+
+  <article class="finding">
+    <div class="head">
+      <span class="num">02</span>
+      <h3>The financial statements were the one thing the system refused to quote</h3>
+    </div>
+    <div class="body">
+      <p>
+        PPL typesets its statements and notes without ruled cells: row labels in one text block,
+        right-aligned year columns in another. PyMuPDF returns only the numeric block — on the FY2024
+        consolidated statement of financial position, a <code>10 rows × 2 cols</code> table containing
+        <code>'137,879,752\n123,731\n64,054,255…'</code>. Every figure present, every row label absent,
+        several rows merged into a single cell.
+      </p>
+      <p>
+        With alignment unrecoverable, that page correctly fell through to the "do not state a specific
+        figure from this evidence" path. The consequence was that <strong>the balance sheet, P&amp;L and
+        cash flow statement — the most asked-about content in the corpus — were exactly the pages the
+        system would not answer from.</strong>
+      </p>
+      <p>
+        These pages are now rebuilt from page geometry instead. Lines sharing a horizontal band form a
+        row, the leftmost non-numeric run is its label, and each figure is assigned to the year column
+        whose <strong>right edge</strong> it aligns to — these columns are right-aligned, so right edges
+        stay put while left edges move with the width of the number. Section banners
+        (<code>NON-CURRENT ASSETS</code>) carry down onto the rows beneath them, note references are
+        captured, and labels that wrap onto the figure line are rejoined.
+      </p>
+      <div class="verdict"><b>Verified line by line</b> against the rendered pages: the FY2024 balance
+        sheet and P&amp;L, and the FY2022 balance sheet — including the Reko Diq deposit row, which
+        correctly carries a FY2022 value and no FY2021 comparative because the report prints none.</div>
+    </div>
+  </article>
+
+  <article class="finding">
+    <div class="head">
+      <span class="num">03</span>
+      <h3>A "low confidence" warning firing on ordinary prose</h3>
+    </div>
+    <div class="body">
+      <p>
+        PyMuPDF reports a table for any region its layout analysis can fence off. On designed
+        annual-report pages — the contents spread, "core values", the "at a glance" infographic — that
+        means a whole page of prose comes back as a 1×2 table with cells of 700–3,800 characters.
+        Profiling found this misfiring on <strong>123 of the 176 pages of the FY2022 report</strong>.
+      </p>
+      <p>
+        One misfire caused three kinds of damage at once: the text was stamped "do NOT state a specific
+        figure from this evidence as fact"; it was excluded from narrative indexing, because it sat
+        inside a "table" region; and the page was left looking empty enough to be recorded as an
+        un-indexed image page — the system asserting it could not read a page it had read fine.
+      </p>
+      <p>
+        A detected table now has to look like one: at least 2×2, median cell length ≤60 characters,
+        ≥25% numeric cells. The thresholds came from the profiled distribution rather than a guess —
+        genuine statement tables cluster at short, mostly-numeric cells, the spurious regions at 0%
+        numeric content and median cell lengths in the hundreds. The two populations are far enough
+        apart that the rule needs no fine tuning. Regions that fail are released back into normal
+        high-confidence narrative.
+      </p>
+    </div>
+  </article>
+
+  <article class="finding">
+    <div class="head">
+      <span class="num">04</span>
+      <h3>A timing-based safety valve was making extraction non-deterministic</h3>
+    </div>
+    <div class="body">
+      <p>
+        Table detection dominates ingest cost, and its per-page cost is unpredictable. The guard for
+        that is a per-document time budget, after which remaining pages fall back to a cheaper
+        detection strategy. Set at 420 seconds, it fired on <em>every</em> document — quietly degrading
+        most pages, and, because the fallback is chosen on elapsed wall-clock, producing
+        <strong>a different index on a faster or busier machine</strong>. Two runs of the same PDF
+        differed by 700 records.
+      </p>
+      <p>
+        That breaks the content-hashed build cache and the golden tests along with it. The budget is
+        now set high enough to be a genuine safety valve for a pathological document rather than a
+        routine limiter, pages it affects are recorded in the index metadata and printed by ingest, and
+        the expensive detection is skipped entirely on pages the statement reconstructor has already
+        rebuilt — which are the dense, slow pages.
+      </p>
+      <div class="verdict"><b>Worth recording:</b> an early measurement showed the FY2025 report taking
+        <b>99 minutes</b> against ~2.5 for the others, which looked like one pathological page.
+        Per-page profiling, each page in its own process, found none slower than <b>6.8s</b> and no
+        correlation with vector-graphics density — a 3,302-path page took 3.1s, a 181-path page took
+        6.9s. It was memory pressure from holding four documents' records live in one process. Ingest
+        now processes and releases one document at a time.</div>
+    </div>
+  </article>
+</section>
+
+<section>
+  <h2>Retrieval, end to end</h2>
+  <div class="body">
+    <p>Highlighted steps are new. The spine — hybrid search, rank fusion, cross-encoder rerank,
+      grounded generation — is unchanged.</p>
+  </div>
+  <div class="flow">
+    <div class="step new"><span class="k">01</span><span class="t"><b>Read the years out of the question.</b> "FY 2024-25", "the last three years", "compare 2022 to 2025" — or nothing, in which case a comparison question is treated as covering the whole corpus.</span></div>
+    <div class="step"><span class="k">02</span><span class="t"><b>Search twice.</b> By meaning (top 96) and by keyword (top 96), then merge the two rankings.</span></div>
+    <div class="step new"><span class="k">03</span><span class="t"><b>Filter to the years asked for</b> — unless that leaves too little to rank, in which case search everything and say so. A preference with a floor, never a hard gate.</span></div>
+    <div class="step"><span class="k">04</span><span class="t"><b>Rerank</b> the shortlist with the cross-encoder against the actual question.</span></div>
+    <div class="step new"><span class="k">05</span><span class="t"><b>Select the evidence:</b> a floor per requested year, a ceiling per report, and boilerplate that repeats verbatim across reports collapsed to one item.</span></div>
+    <div class="step new"><span class="k">06</span><span class="t"><b>Label each item</b> with its report, the years its figures describe, its section, units, and whether it is a restated comparative.</span></div>
+    <div class="step"><span class="k">07</span><span class="t"><b>Generate</b> under citation, year-attribution, unit-reconciliation and hedging rules; every claim cites an evidence ID that maps to a page.</span></div>
+  </div>
+  <div class="body">
+    <p>
+      Selection is where a multi-year corpus goes quietly wrong. The top of a relevance ranking for
+      "compare revenue across years" is four paraphrases of the same row from whichever report scored
+      best — and an answer built from them reads perfectly well, with citations that all check out.
+      That failure is invisible in the prose, which is why it is asserted in tests rather than left to
+      review.
+    </p>
+  </div>
+</section>
+
+<section>
+  <h2>Measured effect on extraction</h2>
+  <div class="body">
+    <p>Measured on the two reports that bracket the corpus: FY2022, the most graphics-heavy and the
+      one the spurious-table misfire damaged worst, and FY2024, where the statements are.
+      "Unquotable blobs" are table dumps the system was not allowed to state figures from.</p>
+  </div>
+  <div class="tw">
+    <table>
+      <thead><tr><th>Measure</th><th>FY2022 before</th><th>FY2022 after</th><th>FY2024 before</th><th>FY2024 after</th></tr></thead>
+      <tbody>
+        <tr><td>Evidence units</td><td class="num">499</td><td class="num">1,516</td><td class="num">1,253</td><td class="num">2,572</td></tr>
+        <tr><td>High-confidence share</td><td class="num">64%</td><td class="num">92%</td><td class="num">75%</td><td class="num">87%</td></tr>
+        <tr><td>Exact statement rows</td><td class="num">0</td><td class="num">663</td><td class="num">0</td><td class="num">1,536</td></tr>
+        <tr><td>Unquotable table blobs</td><td class="num">133</td><td class="num">1</td><td class="num">166</td><td class="num">28</td></tr>
+        <tr><td>Pages reported un-indexed</td><td class="num">38</td><td class="num">3</td><td class="num">6</td><td class="num">36</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="body">
+    <p>
+      <strong>FY2022 gains the most</strong>, which is the expected shape — it had the most to lose.
+      Its un-indexed page count falling from 38 to 3 is the same defect seen from the other side:
+      those pages were never image-only, their text had been swallowed by a region wrongly classified
+      as a table.
+    </p>
+    <p>
+      <strong>FY2024's count moving the other way (6 → 36) is the honest signal working</strong>, not a
+      regression. A page is now recorded as un-indexed only when it produced no records of any kind,
+      so pages previously mislabelled as low-confidence tables are correctly identified as genuine
+      photo spreads and design dividers — and a page rebuilt into statement rows is never also
+      reported as unreadable. That record exists so the system can be believed when it says a page is
+      unreadable, which it cannot be if it says the same about pages it read fine.
+    </p>
+  </div>
+</section>
+
+<section>
+  <h2>What is verified, and what is not</h2>
+  <div class="body">
+    <p>
+      Stated plainly, because the gap matters before this goes near the live service.
+    </p>
+  </div>
+  <div class="checks">
+    <div class="check"><span class="mk y">PASS</span><span><b>Year parsing — 20/20.</b> <code>python -m tests.test_query</code>. No models or index needed; runs in milliseconds.</span></div>
+    <div class="check"><span class="mk y">PASS</span><span><b>Evidence selection — 4/4.</b> <code>python -m tests.test_retrieval</code>. Asserts that a four-year comparison still reaches all four reports when relevance ranking puts one report first; that a single-year question is not diluted; that boilerplate collapses while identical figures across reports do not; and that a FY2021 question resolves only to the FY2022 report's comparative.</span></div>
+    <div class="check"><span class="mk y">PASS</span><span><b>Extraction, spot-checked against rendered pages.</b> FY2022 and FY2024 balance sheets and P&amp;L verified figure by figure, including note references, section banners and units.</span></div>
+    <div class="check"><span class="mk n">NOT RUN</span><span><b>Full ingest and live answers.</b> The embedding and reranker weights (~6.5&nbsp;GB) are not present in this working copy, so no end-to-end index build or Vertex-backed answer was produced here. <b>Run <code>python -m app.download_models &amp;&amp; python -m app.ingest</code>, then <code>python -m tests.run_eval --retrieval-only</code>, before deploying.</b></span></div>
+    <div class="check"><span class="mk n">NOT RUN</span><span><b>The golden set against generation.</b> Ten questions are defined, including an out-of-corpus negative control and cross-year retrieval assertions, but the generation-dependent checks need a full run with Vertex configured.</span></div>
+  </div>
+</section>
+
+<section>
+  <h2>Adding FY2026 next year</h2>
+  <div class="body">
+    <p>Four steps, none of which touch code. Ingest is incremental: only the new report is extracted
+      and embedded, and the existing four are served from cache.</p>
+  </div>
+  <ol class="run">
+    <li><b>Drop the PDF into <code>data/raw/</code></b>, named consistently with the others.</li>
+    <li><b>Add an entry to <code>data/raw/manifest.json</code></b> — fiscal year, comparative years, title. Filename detection would get this right, but the manifest is authoritative because the year attached to a document decides which report a question is answered from.</li>
+    <li><b>Rebuild:</b> <code>python -m app.ingest</code>.</li>
+    <li><b>Check before deploying:</b> <code>python -m tests.test_query &amp;&amp; python -m tests.test_retrieval</code>, then <code>python -m tests.run_eval --retrieval-only</code>.</li>
+  </ol>
+  <div class="body">
+    <p>
+      <code>/api/health</code> now compares each source PDF's content hash against what was indexed and
+      reports <code>index_stale</code>, with the failing files named — and the UI shows a warning banner.
+      This is the realistic failure once reports are added regularly: without it, the app answers "the
+      reports do not cover FY2026" while the FY2026 report sits on disk, and nothing anywhere explains why.
+    </p>
+  </div>
+</section>
+
+<section>
+  <h2>Limits, honestly</h2>
+  <ul class="plain">
+    <li><b>The vertical/horizontal analysis spreads still cannot be parsed</b> into reliable row/column pairs. They remain flagged low-confidence and hedged rather than guessed at — which is the correct behaviour, and also means some figures still require opening the page.</li>
+    <li><b>Subtotal rows printed without their own label</b> are labelled from the section above them and marked medium confidence. Correct in intent, worth spot-checking.</li>
+    <li><b>Cross-year arithmetic is the model's, not the pipeline's.</b> Growth rates are computed by Gemini from retrieved figures and shown with their formula so they can be checked; they are not independently recomputed.</li>
+    <li><b>The golden set is 10 questions</b>, up from 3. The test runner's own guidance scopes 30–50 before this should be relied on for real decisions.</li>
+    <li><b>Every new document still requires a rebuild and redeploy.</b> Fine at four reports and flat in cost thanks to the cache; it is the shape that does not survive a library-scale corpus, which is where a managed vector store with per-user permission filtering comes in — see the scaling roadmap.</li>
+  </ul>
+</section>
+
+<footer>
+  PPL Enterprise Intelligence · index schema v8 · corpus FY2022–FY2025<br>
+  Detail: ARCHITECTURE.md (engineering rationale) · README.md (how it works) · README-GCP.md (deploy runbook)
+</footer>
+
+</div>

@@ -1,0 +1,244 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PPL Enterprise Intelligence</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<style>
+:root{--bg:#0d1117;--p:#151b23;--l:#27313d;--t:#edf2f7;--m:#94a3b8;--a:#d6b36a}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--bg);color:var(--t);font:14px Segoe UI,Arial}
+.shell{height:100vh;display:grid;grid-template-columns:225px 1fr}
+aside{padding:20px;background:#090e13;border-right:1px solid var(--l);display:flex;flex-direction:column;overflow:auto}
+.logo{width:56px;height:auto;display:block;margin-bottom:14px;border-radius:6px}
+.brand{font-weight:800;font-size:18px;margin-bottom:25px}
+.brand small{display:block;color:var(--m);font-size:11px;font-weight:400}
+nav{display:grid;gap:7px}
+button{cursor:pointer;font:inherit}
+nav button,.chip,.pageCtl button{background:transparent;color:#ccd5df;border:1px solid var(--l);border-radius:8px;padding:9px;text-align:left}
+nav button.active{background:var(--a);color:#1a1300;border-color:var(--a);font-weight:700}
+.foot{margin-top:auto;color:#64748b;font-size:11px}
+.main{min-width:0;height:100vh;display:grid;grid-template-rows:60px 1fr;overflow:hidden}
+header{border-bottom:1px solid var(--l);padding:0 20px;display:flex;align-items:center;justify-content:space-between}
+.status{color:var(--m);font-size:12px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#48d597;margin-right:6px}
+.work{min-height:0;height:100%;display:grid;grid-template-columns:minmax(430px,1fr) minmax(390px,44%);overflow:hidden}
+.chat{overflow-y:auto;height:100%;padding:28px}
+.eyebrow{color:var(--a);font-size:11px;font-weight:700;letter-spacing:.12em}
+.hero h1{font-size:34px;margin:7px 0}
+.hero p{color:var(--m)}
+.cov{font-size:12px;color:#7f8b9a}
+.plan{font-size:11px;color:#8a97a6;margin:10px 0 0;padding:7px 10px;border:1px dashed var(--l);border-radius:8px}
+.plan b{color:var(--a)}
+.warn{background:#3a1e13;border:1px solid #7a4a2a;color:#f0b48a;padding:9px 12px;border-radius:8px;font-size:12px;margin-top:12px}
+.yr{display:inline-block;font-size:10px;font-weight:700;padding:1px 7px;border-radius:10px;margin-left:6px;background:#16273a;color:#8ec5ff}
+.yr.comp{background:#2e2740;color:#c3a9f5}
+.search,.answer,.source{background:var(--p);border:1px solid var(--l);border-radius:12px}
+.search{padding:12px;margin-top:20px}
+.search textarea{width:100%;min-height:100px;background:none;border:0;outline:0;color:white;resize:vertical;font:inherit}
+.btn{float:right;background:var(--a);border:0;border-radius:8px;padding:9px 18px;font-weight:800}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0}
+.chip{border-radius:20px;font-size:12px}
+.answer{margin-top:18px;padding:18px 20px}
+.answer h1,.answer h2,.answer h3{font-size:15px;margin:14px 0 6px}
+.answer p{margin:8px 0;line-height:1.55}
+.answer ul,.answer ol{margin:8px 0;padding-left:22px;line-height:1.55}
+.answer strong{color:#fff}
+.eid-link{color:var(--a);font-weight:800;cursor:pointer;border-bottom:1px dotted var(--a)}
+.eid-link:hover{color:#fff}
+.sources{display:grid;gap:8px;margin-top:10px}
+.source{padding:11px;cursor:pointer;background:#111820;transition:background .3s,border-color .3s}
+.source:hover{border-color:#718096}
+.source.flash{background:#3a2f13;border-color:var(--a)}
+.eid{color:var(--a);font-weight:800}
+.meta,.info{font-size:11px;color:#9aa8b8}
+.conf{display:inline-block;font-size:10px;font-weight:700;padding:1px 7px;border-radius:10px;margin-left:6px;text-transform:uppercase}
+.conf-high{background:#173a2a;color:#5fd897}
+.conf-medium{background:#3a3413;color:#e0c357}
+.conf-low,.conf-none{background:#3a1e13;color:#e08a57}
+.quote{font-size:12px;margin-top:7px;color:#c7d0da}
+.viewer{border-left:1px solid var(--l);display:flex;flex-direction:column;background:#080c11;height:100%;overflow:hidden;transition:box-shadow .4s}
+.viewer.pulse{box-shadow:inset 0 0 0 2px var(--a)}
+.viewerHead{padding:10px;border-bottom:1px solid var(--l);display:flex;gap:7px;flex-shrink:0}
+.viewerHead select,.pageCtl input{background:#111820;color:white;border:1px solid var(--l);border-radius:7px;padding:7px}
+.viewerHead select{flex:1;min-width:0}
+.pageCtl{display:flex;gap:4px}
+.pageCtl input{width:60px}
+.zoomCtl{display:flex;gap:4px}
+.stage{flex:1;overflow:auto;padding:14px;min-height:0}
+.stage img{display:block;background:white;transform-origin:top left}
+.info{padding:8px 12px;border-top:1px solid var(--l);flex-shrink:0}
+.modal{position:fixed;inset:0;background:#000b;display:none;place-items:center;padding:25px;z-index:10}
+.modal.show{display:grid}
+.card{background:#121922;border:1px solid var(--l);border-radius:12px;padding:22px;max-width:760px;width:100%;max-height:80vh;overflow:auto}
+.grid{display:grid;grid-template-columns:170px 1fr;gap:8px}
+.grid b{color:var(--m)}
+@media(max-width:950px){
+ .shell{grid-template-columns:1fr}
+ aside{display:none}
+ .work{grid-template-columns:1fr;grid-template-rows:1fr 1fr;overflow:auto}
+ .work.viewMode-doc .chat{display:none}
+ .work.viewMode-doc .viewer{display:flex}
+ .work.viewMode-chat .viewer{display:none}
+ .chat,.viewer{height:auto;min-height:0}
+ .viewer{border-left:0;border-top:1px solid var(--l);height:70vh}
+}
+</style></head><body>
+<div class="shell">
+ <aside>
+  <img src="/static/ppl-mark2.png" alt="PPL" class="logo">
+  <div class="brand">PPL<small>Enterprise Intelligence</small></div>
+  <nav>
+   <button id="ask" class="active">Ask Intelligence</button>
+   <button id="vn">Document Viewer</button>
+   <button id="about">System Information</button>
+  </nav>
+  <div class="foot">Local-first · multi-document<br>Evidence + page citations</div>
+ </aside>
+ <div class="main">
+  <header><b>PPL Enterprise Intelligence</b><span class="status"><i class="dot" id="dot"></i><span id="status">Checking…</span></span></header>
+  <div class="work viewMode-chat" id="work">
+   <section class="chat" id="chat">
+    <div class="hero"><div class="eyebrow">MULTI-YEAR DOCUMENT RAG</div><h1>Ask the source.</h1><p>Answers are constrained to retrieved local evidence. Each evidence item carries the report it came from, the fiscal year the figure belongs to, the page, table and exact field.</p><p class="cov" id="cov"></p></div>
+    <form class="search" id="form"><textarea id="q" placeholder="Compare profit after tax from FY2022 to FY2025. Identify exact fields and pages."></textarea><button class="btn">Ask</button><div style="clear:both"></div></form>
+    <div class="chips"><button class="chip">Compare profit after tax from FY2022 to FY2025.</button><button class="chip">What is the trend in sales revenue across the reports?</button><button class="chip">What were trade debts in FY2023?</button><button class="chip">How has exploration expenditure changed year on year?</button></div>
+    <div id="result"></div>
+   </section>
+   <section class="viewer" id="viewer">
+    <div class="viewerHead">
+     <select id="doc"></select>
+     <div class="pageCtl"><button id="prev">‹</button><input id="page" type="number" min="1" value="1"><button id="next">›</button></div>
+     <div class="zoomCtl"><button id="zoomOut">−</button><button id="zoomIn">+</button></div>
+    </div>
+    <div class="stage"><img id="img"></div>
+    <div class="info" id="info">Select evidence to jump to a page.</div>
+   </section>
+  </div>
+ </div>
+</div>
+<div class="modal" id="modal"><div class="card"><button id="close" style="float:right">Close</button><h2>System Information</h2><div id="sys"></div></div></div>
+<script>
+const $=s=>document.querySelector(s);let docs=[],doc='',pg=1,pages=1,zoom=1.4;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
+
+// Backend-agnostic health check: works whether the running build reports "ollama", "groq", or
+// "vertex_project_configured" — one frontend for all three deploy targets, no more hand-patched copies.
+function genBackend(x){
+ if('ollama' in x)return{ok:x.ollama,label:'Ollama'};
+ if('groq' in x)return{ok:x.groq,label:'Groq'};
+ if('vertex_project_configured' in x)return{ok:x.vertex_project_configured,label:'Vertex AI'};
+ return{ok:null,label:'Generation backend'};
+}
+async function health(){
+ try{
+  let x=await fetch('/api/health').then(r=>r.json());
+  let g=genBackend(x);
+  // An index that doesn't match the PDFs on disk is reported explicitly rather than shown as
+  // healthy: the realistic failure once reports are added regularly is a new report sitting in
+  // data/raw/ that nobody rebuilt the index for, and the app then answering as if it isn't there.
+  let stale=x.index_stale?' · index stale':'';
+  $('#status').textContent=(x.index&&g.ok?'KB + '+g.label+' online':x.index?'KB online · '+g.label+' unavailable':'Index unavailable')+stale;
+  $('#dot').style.background=x.index&&g.ok&&!x.index_stale?'#48d597':x.index?'#f3bd4b':'#f55';
+  if(x.index_stale&&x.index_status){
+   let s=x.index_status,bits=[];
+   if(s.missing_from_index?.length)bits.push('not indexed: '+s.missing_from_index.join(', '));
+   if(s.changed_since_index?.length)bits.push('changed since index build: '+s.changed_since_index.join(', '));
+   if(s.indexed_but_absent?.length)bits.push('indexed but missing from disk: '+s.indexed_but_absent.join(', '));
+   if(bits.length)$('#result').innerHTML='<div class="warn"><b>Index out of date.</b> '+esc(bits.join(' · '))+'. Run <code>python -m app.ingest</code> and redeploy — answers below will not reflect these documents.</div>';
+  }
+ }catch(e){$('#status').textContent='API unavailable';$('#dot').style.background='#f55'}
+}
+
+async function load(){
+ let x=await fetch('/api/documents').then(r=>r.json());
+ docs=x.documents||[];
+ $('#doc').innerHTML=docs.map(d=>`<option value="${esc(d.name)}">${esc(d.title||d.name)}</option>`).join('');
+ let c=x.coverage||{};
+ if(c.min_year)$('#cov').textContent=`Indexed: ${docs.length} annual reports, FY${c.min_year}–FY${c.max_year}.`;
+ if(docs.length){doc=docs[0].name;pages=docs[0].pages||1;render(1)}
+}
+
+function applyZoom(){$('#img').style.width=(zoom*100)+'%'}
+$('#zoomIn').onclick=()=>{zoom=Math.min(zoom+0.2,3);applyZoom()};
+$('#zoomOut').onclick=()=>{zoom=Math.max(zoom-0.2,0.6);applyZoom()};
+
+function render(p){pg=Math.max(1,Math.min(+p||1,pages));$('#page').value=pg;$('#img').src='/api/pdf/page/'+pg+'?document='+encodeURIComponent(doc)+'&t='+Date.now();$('#info').textContent=doc+' · page '+pg+' of '+pages;applyZoom()}
+$('#doc').onchange=()=>{doc=$('#doc').value;pages=docs.find(x=>x.name===doc)?.pages||1;render(1)};
+$('#prev').onclick=()=>render(pg-1);
+$('#next').onclick=()=>render(pg+1);
+$('#page').onchange=e=>render(e.target.value);
+
+function setViewMode(mode){
+ // On mobile this actually swaps which panel is visible instead of a no-op scrollIntoView.
+ // On desktop both panels are already visible side by side, so this pulses the viewer border
+ // as a clear "you clicked this, here it is" signal instead of doing nothing.
+ $('#work').className='work viewMode-'+mode;
+ $('#ask').classList.toggle('active',mode==='chat');
+ $('#vn').classList.toggle('active',mode==='doc');
+ if(mode==='doc'){
+  $('#viewer').scrollIntoView({behavior:'smooth',block:'nearest'});
+  $('#viewer').classList.add('pulse');
+  setTimeout(()=>$('#viewer').classList.remove('pulse'),900);
+ }
+}
+
+function jump(d,p){let x=docs.find(z=>z.name===d);if(x){doc=d;pages=x.pages||1;$('#doc').value=d}render(p);setViewMode('doc')}
+
+// Citations become clickable links to the matching evidence card (not the PDF directly) — click
+// the evidence card itself to jump to the source page. Two-step, but each step is unambiguous.
+function linkCitations(html){return html.replace(/\[E(\d+)\]/g,(m,n)=>`<a class="eid-link" data-e="E${n}">[E${n}]</a>`)}
+
+async function ask(q){
+ $('#result').innerHTML='<div class="answer">Retrieving evidence and generating a grounded answer…</div>';
+ try{
+  let x=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:q})}).then(async r=>{if(!r.ok)throw Error(await r.text());return r.json()});
+  let rendered=linkCitations(marked.parse(x.answer||''));
+  let h='';
+  // Show how the question was interpreted. With several reports indexed, "which years did it think
+  // I meant" is the difference between a right and a wrong answer, and it should not require
+  // reading the citations to find out.
+  let p=x.query_plan||{};
+  if(p.in_range?.length||p.out_of_range?.length){
+   let bits=[];
+   if(p.in_range?.length)bits.push('Reading '+p.in_range.map(y=>'FY'+y).join(', '));
+   if(p.out_of_range?.length)bits.push('<b>not in corpus: '+p.out_of_range.map(y=>'FY'+y).join(', ')+'</b>');
+   if(x.retrieval_info?.filter_relaxed)bits.push('year filter relaxed — too few matches, searched all reports');
+   h+='<div class="plan">'+bits.join(' · ')+'</div>';
+  }
+  h+='<div class="answer"><b>Answer</b>'+rendered+'</div><div class="sources">';
+  for(let s of x.sources||[]){
+   let conf=(s.confidence||'high').toLowerCase();
+   // The fiscal year a figure DESCRIBES is not always the year of the report it is printed in —
+   // every annual report restates the prior year. Both are shown, and a figure being read from
+   // another report's comparative column is flagged as such.
+   let cov=(s.period_coverage||[]);
+   let yrs=cov.map(y=>`<span class="yr${y!==s.fiscal_year?' comp':''}">FY${y}${y!==s.fiscal_year?' comparative':''}</span>`).join('');
+   h+=`<article class="source" id="src-${esc(s.evidence_id)}" data-d="${esc(s.source_file)}" data-p="${s.page}"><span class="eid">[${s.evidence_id}]</span> · Page ${s.page}<span class="conf conf-${conf}">${conf}</span>${yrs}<div class="meta"><b>${esc(s.title||s.document_name||s.source_file)}</b>${s.section?' · '+esc(s.section):''}</div><div class="meta">Table: ${esc(s.table||'—')} · Exact field: ${esc(s.field||'—')}${s.units?' · Units: '+esc(s.units):''}</div><div class="quote">"${esc(s.quote)}"</div></article>`;
+  }
+  h+='</div>';
+  $('#result').innerHTML=h;
+  document.querySelectorAll('.source').forEach(e=>e.onclick=()=>jump(e.dataset.d,+e.dataset.p));
+  document.querySelectorAll('.eid-link').forEach(e=>e.onclick=(ev)=>{
+   ev.preventDefault();
+   let card=document.getElementById('src-'+e.dataset.e);
+   if(!card)return;
+   card.scrollIntoView({behavior:'smooth',block:'center'});
+   card.classList.add('flash');
+   setTimeout(()=>card.classList.remove('flash'),1200);
+  });
+ }catch(e){$('#result').innerHTML='<div class="answer"><b>Request failed.</b><br>'+esc(e.message)+'</div>'}
+}
+$('#form').onsubmit=e=>{e.preventDefault();let q=$('#q').value.trim();if(q)ask(q)};
+document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{$('#q').value=b.textContent;ask(b.textContent)});
+$('#vn').onclick=()=>setViewMode('doc');
+$('#ask').onclick=()=>{setViewMode('chat');$('#chat').scrollTo({top:0,behavior:'smooth'})};
+$('#about').onclick=async()=>{
+ let x=await fetch('/api/system').then(r=>r.json());
+ let r=x.retrieval||{};
+ // Show whichever generation-backend fields this build actually has, instead of assuming one.
+ let genRow=('ollama_model' in r)?`<b>Ollama model</b><span>${esc(r.ollama_model||'—')}</span>`
+   :('groq_model' in r)?`<b>Groq model</b><span>${esc(r.groq_model||'—')}</span>`
+   :('vertex_model' in r)?`<b>Vertex model</b><span>${esc(r.vertex_model||'—')}</span>`:'';
+ $('#sys').innerHTML='<div class="grid"><b>Version</b><span>'+esc(x.version)+'</span><b>Mode</b><span>'+esc(x.mode)+'</span><b>Embedding device</b><span>'+esc(r.embedding_device||'—')+'</span><b>Embedding model</b><span>'+esc(r.embedding_model||'—')+'</span><b>Reranker</b><span>'+esc(r.reranker_model||r.rerank_backend||'—')+'</span>'+genRow+'<b>Records</b><span>'+esc(x.index?.record_count||'—')+'</span><b>Documents</b><span>'+(x.documents||[]).map(d=>esc(d.name)+' ('+d.pages+' pages)').join('<br>')+'</span></div>';
+ $('#modal').classList.add('show')
+};
+$('#close').onclick=()=>$('#modal').classList.remove('show');
+health();load();
+</script></body></html>
